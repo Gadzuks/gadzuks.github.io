@@ -19,8 +19,10 @@ Personal portfolio site for Joe DeMaria.
 ## Project Structure
 
 - `src/` — React components and styles
+- `src/caseStudies/` — case study pages. `index.js` is the registry the home page lists and `/work/<slug>` routes from (each page is code-split; `vercel.json` rewrites `/work/*` to the SPA); `components.jsx` holds the shared layout, sections, product film figure and TODO markers; each study gets its own folder
 - `public/` — static assets served at root (images)
-- `public/pictures/` — images (headshots, project mockups, favicon)
+- `public/pictures/` — images (headshots, project mockups, favicon, video posters)
+- `public/videos/` — product films for case studies (webm + mp4 of each)
 
 ## Conventions
 

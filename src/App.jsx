@@ -8,6 +8,7 @@ import SpaceNeedle from "./SpaceNeedle";
 import Cloud from "./Cloud";
 import WavyUnderline from "./WavyUnderline";
 import CursorSwarm from "./CursorSwarm";
+import { CASE_STUDIES, caseStudyPath } from "./caseStudies";
 
 import ALL_PHOTOS from "./photoManifest.json";
 
@@ -176,41 +177,28 @@ export default function App() {
       </section>
 
       {/* Case Studies */}
-      <section className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto py-32">
+      <section id="work" className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto py-32 scroll-mt-8">
         <h2 data-build="box" className="text-sm font-semibold tracking-widest text-gray-900 border-b border-gray-900 inline-block pb-1 mb-20">
           CASE STUDIES
         </h2>
 
         <div className="space-y-0 divide-y divide-gray-200">
-          <a
-            href="https://medium.com/@jdemaria43/creating-signal-amongst-noise-the-evolution-of-apm-customer-experience-4085d42a658"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group block py-12 first:pt-0"
-          >
-            <p data-build="stamp" className="text-sm text-gray-400 mb-3 w-fit">New Relic</p>
-            <h3 data-build="type" className="text-2xl md:text-4xl font-bold mb-3 group-hover:text-gray-500 transition-colors">
-              The Evolution of APM Customer Experience
-            </h3>
-            <p data-build="box" className="text-gray-500 w-fit">
-              Redesigned summary tiles to surface actionable insights, increasing vulnerability management add-on conversion by over 400%.
-            </p>
-          </a>
-
-          <a
-            href="https://medium.com/@jdemaria43/social-media-management-product-design-c71e95f82c84"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group block py-12"
-          >
-            <p data-build="stamp" className="text-sm text-gray-400 mb-3 w-fit">Social Report</p>
-            <h3 data-build="type" className="text-2xl md:text-4xl font-bold mb-3 group-hover:text-gray-500 transition-colors">
-              Social Media Management Product Design
-            </h3>
-            <p data-build="box" className="text-gray-500 w-fit">
-              Designing a comprehensive social media management platform.
-            </p>
-          </a>
+          {CASE_STUDIES.map((study) => (
+            <a
+              key={study.title}
+              href={study.load ? caseStudyPath(study) : study.href}
+              {...(study.load ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+              className="group block py-12 first:pt-0"
+            >
+              <p data-build="stamp" className="text-sm text-gray-400 mb-3 w-fit">{study.company}</p>
+              <h3 data-build="type" className="text-2xl md:text-4xl font-bold mb-3 group-hover:text-gray-500 transition-colors">
+                {study.title}
+              </h3>
+              <p data-build="box" className="text-gray-500 w-fit">
+                {study.summary}
+              </p>
+            </a>
+          ))}
         </div>
       </section>
 
