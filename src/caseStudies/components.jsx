@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CASE_STUDIES, caseStudyPath, nextCaseStudy } from "./index";
 
 // Building blocks shared by every case study page. A page is a
-// <CaseStudyLayout> holding <Section>s; demos go in <Figure>s next to the
-// copy they illustrate.
+// <CaseStudyLayout> holding <Section>s, with an optional hero such as a
+// product <Film>.
 
 export function CaseStudyLayout({ slug, eyebrow, title, intro, facts, hero, children }) {
   const study = CASE_STUDIES.find((s) => s.slug === slug);
@@ -107,27 +107,60 @@ export function Chapter({ index, when, title, children, figure }) {
   );
 }
 
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+const prefersReducedMotion = () => typeof window !== "undefined" && window.matchMedia(reducedMotionQuery).matches;
+
 /**
- * A demo and its caption. Pass `demo` as a component; `replay` adds a Replay
- * button that remounts it, for demos that play once and hold their payoff.
+ * A silent product film and its caption. It autoplays muted and inline on a
+ * loop; with reduced motion it waits on its poster with controls to play it.
+ * The 16:9 box is reserved up front, so nothing shifts as it loads.
+ * `sources` are tried in order, so list webm before mp4.
  */
-export function Figure({ demo: Demo, caption, replay, className = "" }) {
-  const [run, setRun] = useState(0);
+export function Film({ sources, poster, label, caption, className = "" }) {
+  const ref = useRef(null);
+  const [reduced, setReduced] = useState(prefersReducedMotion);
+
+  useEffect(() => {
+    const query = window.matchMedia(reducedMotionQuery);
+    const update = () => setReduced(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    // iOS only autoplays inline video that is muted as a property, not just
+    // as React's prop
+    video.muted = true;
+    video.defaultMuted = true;
+    if (reduced) video.pause();
+    else video.play().catch(() => {});
+  }, [reduced]);
+
   return (
-    <figure className={`max-w-[760px] -mx-4 md:-mx-6 ${className}`}>
-      <Demo key={run} />
-      <figcaption className="mt-2 px-4 md:px-6 flex items-start justify-between gap-6 text-sm text-gray-500 leading-relaxed">
-        <span className="max-w-xl">{caption}</span>
-        {replay && (
-          <button
-            type="button"
-            onClick={() => setRun((n) => n + 1)}
-            className="shrink-0 text-gray-500 hover:text-gray-900 underline decoration-gray-300 underline-offset-4 transition-colors motion-reduce:hidden"
-          >
-            Replay
-          </button>
-        )}
-      </figcaption>
+    <figure className={className}>
+      <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-gray-100 ring-1 ring-black/5">
+        <video
+          ref={ref}
+          className="absolute inset-0 h-full w-full"
+          width={1920}
+          height={1080}
+          poster={poster}
+          autoPlay={!reduced}
+          controls={reduced}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-label={label}
+        >
+          {sources.map(({ src, type }) => (
+            <source key={src} src={src} type={type} />
+          ))}
+        </video>
+      </div>
+      {caption && <figcaption className="mt-4 max-w-2xl text-sm text-gray-500 leading-relaxed">{caption}</figcaption>}
     </figure>
   );
 }

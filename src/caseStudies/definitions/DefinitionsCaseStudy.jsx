@@ -1,7 +1,4 @@
-import { CaseStudyLayout, Chapter, Decisions, Figure, List, Prose, Section, Todo } from "../components";
-import AgentAnswerDemo from "./demos/AgentAnswerDemo";
-import CitationEvolutionDemo from "./demos/CitationEvolutionDemo";
-import ProposedUpdateDemo from "./demos/ProposedUpdateDemo";
+import { CaseStudyLayout, Chapter, Decisions, Film, List, Prose, Section, Todo } from "../components";
 
 const FACTS = [
   {
@@ -43,9 +40,14 @@ export default function DefinitionsCaseStudy() {
       intro="Our agent answers marketing questions by writing SQL. I designed how every answer shows the definitions it relied on, and how the right people verify them so the agent holds itself to what was approved."
       facts={FACTS}
       hero={
-        <Figure
-          demo={AgentAnswerDemo}
-          caption="The final design in one loop. The answer cites what it relied on, green for a verified definition and yellow for an assumption. An approver verifies the assumption on the card and the citation turns green. Approving from chat is the review flow being built now; at GA, review happened in Context Hub. Sample data."
+        <Film
+          sources={[
+            { src: "/videos/definitions-agent-story.webm", type: "video/webm" },
+            { src: "/videos/definitions-agent-story.mp4", type: "video/mp4" },
+          ]}
+          poster="/pictures/definitions-agent-story-poster.png"
+          label="Screen recording of the Hightouch agent answering a question about loyalty members. Hovering its citations shows the definitions it used, with Loyalty member marked Assumed. Opening Loyalty member shows its proposed SQL, and a message confirms it is waiting for review by approvers."
+          caption="The agent flags the definition it assumed, shows the SQL it proposed, and sends it to approvers for review."
         />
       }
     >
@@ -124,12 +126,6 @@ export default function DefinitionsCaseStudy() {
           index={3}
           when="Sep 9 to Oct 8"
           title="Putting trust inside the answer"
-          figure={
-            <Figure
-              demo={CitationEvolutionDemo}
-              caption="One answer through three iterations: terms underlined by state in the Sep 1 prototype, citations gathered at the end of the response on Sep 9, and, as shipped on Oct 8, pills closing each paragraph alongside the full list. Sample data."
-            />
-          }
         >
           <p>
             After a working session with Brandon and Dave, I moved citations from inline underlines to the end of the response, where
@@ -159,13 +155,6 @@ export default function DefinitionsCaseStudy() {
           index={5}
           when="Sep 21 to 29"
           title="Versions and the approver queue"
-          figure={
-            <Figure
-              demo={ProposedUpdateDemo}
-              replay
-              caption="Reviewing a proposed update to a verified definition. The agent keeps using the approved version until a person reviews the tracked changes. Brandon built this panel in Context Hub from my prototype and Figma frame."
-            />
-          }
         >
           <p>
             Phoebe framed the fork: should the agent create new assumptions, or version the ones it has? We chose versions, and she gave

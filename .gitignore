@@ -25,6 +25,3 @@ Thumbs.db
 *~
 .vercel
 .env*
-
-# Agent skills (restore with npx skills add, pinned in skills-lock.json)
-.agents/

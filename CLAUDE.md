@@ -19,17 +19,10 @@ Personal portfolio site for Joe DeMaria.
 ## Project Structure
 
 - `src/` — React components and styles
-- `src/caseStudies/` — case study pages. `index.js` is the registry the home page lists and `/work/<slug>` routes from (each page is code-split); `components.jsx` holds the shared layout, sections, figures and TODO markers; each study gets its own folder with its demos
-- `src/kit/` — the Stageshow kit (faux product UI demos), copied from the skill. Import parts file by file (see `src/caseStudies/definitions/demos/kit.ts`) so a page only ships the CSS it uses
+- `src/caseStudies/` — case study pages. `index.js` is the registry the home page lists and `/work/<slug>` routes from (each page is code-split; `vercel.json` rewrites `/work/*` to the SPA); `components.jsx` holds the shared layout, sections, product film figure and TODO markers; each study gets its own folder
 - `public/` — static assets served at root (images)
-- `public/pictures/` — images (headshots, project mockups, favicon)
-
-## Case study demos
-
-- Built with the Stageshow skill: `npx skills add benjitaylor/skills --skill stageshow` (installs to `.agents/skills/stageshow`, which is gitignored; `skills-lock.json` pins the version)
-- Film on the real page with the skill's scripts, e.g. `node .agents/skills/stageshow/scripts/film.mjs "http://127.0.0.1:5173/work/<slug>" --select '.<demo>' --gate` at `--width 1280` and `--width 390`
-- `npm run typecheck` checks the kit and the demos
-- `vercel.json` rewrites `/work/*` to the SPA
+- `public/pictures/` — images (headshots, project mockups, favicon, video posters)
+- `public/videos/` — product films for case studies (webm + mp4 of each)
 
 ## Conventions
 
