@@ -8,6 +8,8 @@ import SpaceNeedle from "./SpaceNeedle";
 import Cloud from "./Cloud";
 import WavyUnderline from "./WavyUnderline";
 import CursorSwarm from "./CursorSwarm";
+import CompanyLogo from "./CompanyLogo";
+import { LOGOS } from "./companyLogos";
 
 import ALL_PHOTOS from "./photoManifest.json";
 
@@ -188,7 +190,7 @@ export default function App() {
             rel="noopener noreferrer"
             className="group block py-12 first:pt-0"
           >
-            <p data-build="stamp" className="text-sm text-gray-400 mb-3 w-fit">New Relic</p>
+            <p data-build="stamp" className="text-sm text-gray-400 mb-3 w-fit"><CompanyLogo logo={LOGOS.newRelic} />New Relic</p>
             <h3 data-build="type" className="text-2xl md:text-4xl font-bold mb-3 group-hover:text-gray-500 transition-colors">
               The Evolution of APM Customer Experience
             </h3>
@@ -203,7 +205,7 @@ export default function App() {
             rel="noopener noreferrer"
             className="group block py-12"
           >
-            <p data-build="stamp" className="text-sm text-gray-400 mb-3 w-fit">Social Report</p>
+            <p data-build="stamp" className="text-sm text-gray-400 mb-3 w-fit"><CompanyLogo logo={LOGOS.socialReport} />Social Report</p>
             <h3 data-build="type" className="text-2xl md:text-4xl font-bold mb-3 group-hover:text-gray-500 transition-colors">
               Social Media Management Product Design
             </h3>
@@ -306,10 +308,10 @@ export default function App() {
 
           <div className="space-y-0 divide-y divide-gray-200">
           {[
-            { company: "Hightouch", role: "Senior Product Designer", dates: "2025 – Present", url: "https://hightouch.com", brandColor: "#01C167" },
-            { company: "DataRobot", role: "Staff Product Designer", dates: "2024 – 2025", url: "https://datarobot.com", brandColor: "#0736C4" },
-            { company: "New Relic", role: "Senior → Lead Product Designer", dates: "2021 – 2024", url: "https://newrelic.com", brandColor: "#1CE783" },
-            { company: "Pipeline CRM", role: "Product Designer", dates: "2019 – 2021", url: "https://pipelinecrm.com", brandColor: "#0076BC" },
+            { company: "Hightouch", role: "Senior Product Designer", dates: "2025 – Present", url: "https://hightouch.com", brandColor: "#01C167", logo: LOGOS.hightouch },
+            { company: "DataRobot", role: "Staff Product Designer", dates: "2024 – 2025", url: "https://datarobot.com", brandColor: "#0736C4", logo: LOGOS.dataRobot },
+            { company: "New Relic", role: "Senior → Lead Product Designer", dates: "2021 – 2024", url: "https://newrelic.com", brandColor: "#1CE783", logo: LOGOS.newRelic },
+            { company: "Pipeline CRM", role: "Product Designer", dates: "2019 – 2021", url: "https://pipelinecrm.com", brandColor: "#0076BC", logo: LOGOS.pipelineCrm },
           ].map((job) => (
             <div
               key={job.company}
@@ -324,6 +326,7 @@ export default function App() {
                     className="font-bold transition-colors duration-200 hover:text-[var(--brand)]"
                     style={{ "--brand": job.brandColor }}
                   >
+                    <CompanyLogo logo={job.logo} />
                     {job.company}
                   </a>
                 </h3>
