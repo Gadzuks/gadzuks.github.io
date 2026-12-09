@@ -1,4 +1,4 @@
-import { Fragment, useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo } from "react";
 import { useDialKit } from "dialkit";
 import DraggablePhoto from "./DraggablePhoto";
 import DitheredText from "./DitheredText";
@@ -336,21 +336,7 @@ export default function App() {
             </div>
           ))}
           <div className="py-6">
-            <p data-build="type" className="text-gray-400 text-sm">
-              +{" "}
-              {[
-                { company: "Social Report", logo: LOGOS.socialReport },
-                { company: "VPGame" },
-                { company: "Microsoft", logo: LOGOS.microsoft },
-              ].map((contract, i, all) => (
-                <Fragment key={contract.company}>
-                  {i > 0 && (i === all.length - 1 ? ", and " : ", ")}
-                  <CompanyLogo logo={contract.logo} />
-                  {contract.company}
-                </Fragment>
-              ))}{" "}
-              (contracts)
-            </p>
+            <p data-build="type" className="text-gray-400 text-sm">+ Social Report, VPGame, and Microsoft (contracts)</p>
           </div>
         </div>
 
