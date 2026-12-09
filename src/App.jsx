@@ -10,6 +10,8 @@ import WavyUnderline from "./WavyUnderline";
 import CursorSwarm from "./CursorSwarm";
 import CompanyLogo from "./CompanyLogo";
 import { LOGOS } from "./companyLogos";
+import Film from "./Film";
+import { FILMS } from "./films";
 
 import ALL_PHOTOS from "./photoManifest.json";
 
@@ -174,6 +176,30 @@ export default function App() {
               />.
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* Product Films */}
+      <section id="films" className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto pt-32 scroll-mt-8">
+        <h2 data-build="box" className="text-sm font-semibold tracking-widest text-gray-900 border-b border-gray-900 inline-block pb-1 mb-20">
+          PRODUCT FILMS
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 items-start gap-x-10 lg:gap-x-12 gap-y-20">
+          {FILMS.map((film) => (
+            <article key={film.title} className="min-w-0">
+              <p data-build="stamp" className="text-sm text-gray-400 mb-3 w-fit">{film.company}</p>
+              <h3 data-build="type" className="text-2xl lg:text-3xl font-bold mb-6 text-balance">
+                {film.href ? (
+                  <a href={film.href} className="hover:text-gray-500 transition-colors">{film.title}</a>
+                ) : (
+                  film.title
+                )}
+              </h3>
+              <Film sources={film.sources} poster={film.poster} label={film.label} />
+              <p data-build="box" className="mt-4 text-gray-500 w-fit text-pretty">{film.caption}</p>
+            </article>
+          ))}
         </div>
       </section>
 
