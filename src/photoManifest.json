@@ -30,16 +30,40 @@
     "placeholder": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAADQBACdASoUABsAPzmIvFYvKKYjsBgIAeAnCWUAyJgQ9D1gsxMnFgJOT2bSIjVMAAD+VvOyGCnE/Ht+GS2uH2cdeIG5AZmiepZb1HBfXArxkZ60Ejdt0GQQXtPsAo232oWrf7YoDdQh9u2f0MljaO2G5NIATbgbE6USR9yHGkFfvZv7XMqDxjQAAAA="
   },
   {
-    "aspectRatio": "4 / 3",
-    "src340": "/pictures/optimized/porch-steps-with-pumpkins-fall-340w.webp",
-    "src680": "/pictures/optimized/porch-steps-with-pumpkins-fall-680w.webp",
-    "placeholder": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAACwAwCdASoUAA8APzmGuVOvKSWisAgB4CcJYwDG9A8dAKsV0ykXygD+nckpDcnC0R9mbXbdE+npk6mB4JdzOzk5DFnqLumHBcZHUqoZK3CBaMNL2ZLXXHZgew5TYuXxG9VfIBGiBrNHA55+TKyiAAAA"
-  },
-  {
     "aspectRatio": "3 / 4",
     "src340": "/pictures/optimized/joe-holding-chewy-at-home-340w.webp",
     "src680": "/pictures/optimized/joe-holding-chewy-at-home-680w.webp",
     "placeholder": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAADwBACdASoUABsAPzmOvlevKaYjqAqp4CcJZAC7AASVemNiqEnYfEuljUMPFYprAAAA2chCNjJJH5eFMhNLEYHFgYsSdKJ0nArjjlEEUARgZUNoq8qjn4axzJY77vcN5TTvr6VCqbibA5m313uQGmXh8c5vzzKVws2/QtXLfLnurxgVpgyjxU3fMe0BbMSSOp4Y06VXKGsKtMfg6wAAAA==",
     "alt": "Joe holding his dog Chewy at home"
+  },
+  {
+    "aspectRatio": "3 / 4",
+    "src340": "/pictures/optimized/giant-tortoise-posing-galapagos-340w.webp",
+    "src680": "/pictures/optimized/giant-tortoise-posing-galapagos-600w.webp",
+    "largeWidth": 600,
+    "placeholder": "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAADQBACdASoUABsAPzGEsVOuqKQisAwB0CYJQBb3BDuPbPRW+X4BcbiU/02jwYBdAAD+30GpgxZ9yvMdNAZS5UtZKBo50wAPw6bm0IrSUkwqLPY7VQSFVJn7WFdsBNFvN+QRA+obXEM74+LlXMwbsc1mAuNhK9YlG+bUMnOvDbi7AQPhRZrUU2uCWwEl7IgA",
+    "alt": "Joe posing behind a giant tortoise",
+    "maxWidth": 300
+  },
+  {
+    "aspectRatio": "3 / 4",
+    "src340": "/pictures/optimized/thumbs-up-over-lunch-340w.webp",
+    "src680": "/pictures/optimized/thumbs-up-over-lunch-680w.webp",
+    "placeholder": "data:image/webp;base64,UklGRs4AAABXRUJQVlA4IMIAAAAwBQCdASoUABsAPzmIvFavKKYjsBgIAeAnCUAYyAHE1qz7BhFAaFpnWnOswrE1vzs5QAD4w5EIWqevxtL35JAkcAlptYGMe7kmTcPb0jcPdh5agoH93z5PBtj5wyIMeRRpRZAc1YOVj8ZflHHS66cZwqJGlShgGHAA+S4ZnACvfzDGbU0zWWobZGSBHpOK5QKaT+/4uODYhtLFJJkrpwXdkzjq0jEyqDLUXL2ON4l8irDHloipHMNz+TCwz+FYDAAAAA==",
+    "alt": "Joe giving a thumbs up over lunch"
+  },
+  {
+    "aspectRatio": "4 / 3",
+    "src340": "/pictures/optimized/brick-garden-wall-squash-plant-340w.webp",
+    "src680": "/pictures/optimized/brick-garden-wall-squash-plant-680w.webp",
+    "placeholder": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADQAwCdASoUAA8APzmEuVOvKKWisAgB4CcJYwAAROyP38kDXmkYOHwA+2LSxZpFKiz7WFuRUyLb/TaVBuxU8Gf0ezO+O8agdhnjR5rXywVoXHP05v4im80FwAA=",
+    "alt": "Joe sitting on a brick garden wall"
+  },
+  {
+    "aspectRatio": "4 / 3",
+    "src340": "/pictures/optimized/lava-rock-coastline-volcano-340w.webp",
+    "src680": "/pictures/optimized/lava-rock-coastline-volcano-680w.webp",
+    "placeholder": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAACQAwCdASoUAA8APzmEuVOvKKWisAgB4CcJZgCdEf/gNhBHJ8/sAPegwCDZST4/2hTjWr415/nVdtsYqbfDRHGlvxBRHfw1sQW65UzXKu8EajKwqmI/5lVx19DVoFhwocBTHEtoi+nKVZfXqIAAAA==",
+    "alt": "Joe standing on a lava rock coastline"
   }
 ]

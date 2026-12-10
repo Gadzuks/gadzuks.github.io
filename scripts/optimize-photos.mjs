@@ -16,10 +16,13 @@ const ASPECT_RATIOS = {
   "disc-golf-putt-oceanside-course": "4 / 3",
   "crabbing-on-the-beach-double-catch": "3 / 4",
   "hilltop-hike-ocean-vista": "4 / 3",
-  "porch-steps-with-pumpkins-fall": "4 / 3",
   "pinnacle-rock-viewpoint-galapagos": "3 / 4",
   "groom-portrait-navy-suit-wedding-day": "2 / 3",
   "joe-holding-chewy-at-home": "3 / 4",
+  "giant-tortoise-posing-galapagos": "3 / 4",
+  "thumbs-up-over-lunch": "3 / 4",
+  "brick-garden-wall-squash-plant": "4 / 3",
+  "lava-rock-coastline-volcano": "4 / 3",
 };
 
 async function run() {

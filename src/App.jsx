@@ -22,9 +22,19 @@ const SLOTS = [
   { width: "clamp(160px, 17vw, 320px)", left: "15%", top: "58%" },
 ];
 
+// Fisher-Yates, so every photo is equally likely to make the stack.
+// Low-res photos carry a maxWidth that keeps them at 2x pixel density.
 function pickRandom3(photos) {
-  const shuffled = [...photos].sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, 3).map((photo, i) => ({ ...photo, ...SLOTS[i] }));
+  const shuffled = [...photos];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled.slice(0, 3).map((photo, i) => ({
+    ...photo,
+    ...SLOTS[i],
+    width: photo.maxWidth ? `min(${SLOTS[i].width}, ${photo.maxWidth}px)` : SLOTS[i].width,
+  }));
 }
 
 // Randomize on mount: rotation (-10 to 10 deg) and z-index order
@@ -132,6 +142,7 @@ export default function App() {
               key={photo.src680}
               src340={photo.src340}
               src680={photo.src680}
+              largeWidth={photo.largeWidth}
               placeholder={photo.placeholder}
               alt={photo.alt}
               initialRotation={initial.rotations[i]}
