@@ -11,6 +11,7 @@ import CursorSwarm from "./CursorSwarm";
 import CompanyLogo from "./CompanyLogo";
 import { LOGOS } from "./companyLogos";
 import Film from "./Film";
+import PullChain from "./PullChain";
 import { FILM_GROUPS } from "./films";
 
 import ALL_PHOTOS from "./photoManifest.json";
@@ -21,9 +22,19 @@ const SLOTS = [
   { width: "clamp(160px, 17vw, 320px)", left: "15%", top: "58%" },
 ];
 
+// Fisher-Yates, so every photo is equally likely to make the stack.
+// Low-res photos carry a maxWidth that keeps them at 2x pixel density.
 function pickRandom3(photos) {
-  const shuffled = [...photos].sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, 3).map((photo, i) => ({ ...photo, ...SLOTS[i] }));
+  const shuffled = [...photos];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled.slice(0, 3).map((photo, i) => ({
+    ...photo,
+    ...SLOTS[i],
+    width: photo.maxWidth ? `min(${SLOTS[i].width}, ${photo.maxWidth}px)` : SLOTS[i].width,
+  }));
 }
 
 // Randomize on mount: rotation (-10 to 10 deg) and z-index order
@@ -102,6 +113,15 @@ export default function App() {
       speedNorm: [300, 100, 1000, 50],
       shadeStrength: [0.5, 0, 10, 0.5],
     },
+    chain: {
+      threshold: [28, 10, 60, 1],
+      maxStretch: [120, 60, 200, 1],
+      gravity: [5000, 500, 12000, 100],
+      airDrag: [0.996, 0.97, 1, 0.001],
+      retractStiffness: [320, 50, 1000, 10],
+      retractDamping: [13, 2, 40, 1],
+      swayKick: [260, 0, 800, 10],
+    },
   });
 
   function bringToFront() {
@@ -111,6 +131,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white text-gray-900 antialiased overflow-x-hidden">
+      <PullChain {...dials.chain} />
+
       <section className="min-h-screen relative">
         {/* Collage container */}
         <div className="absolute inset-0 z-20 pointer-events-none">
@@ -120,7 +142,9 @@ export default function App() {
               key={photo.src680}
               src340={photo.src340}
               src680={photo.src680}
+              largeWidth={photo.largeWidth}
               placeholder={photo.placeholder}
+              alt={photo.alt}
               initialRotation={initial.rotations[i]}
               dragScale={dials.drag.scale}
               hoverScale={dials.drag.hoverScale}
@@ -168,7 +192,7 @@ export default function App() {
               <DitheredText
                 text="Hightouch"
                 href="https://hightouch.com"
-                className="text-gray-600 hover:text-[#01C167] transition-colors duration-300"
+                className="text-gray-600 hover:text-[var(--hightouch-accent)] transition-colors duration-300"
                 interval={dials.dither.interval}
                 amount={dials.dither.amount}
                 speed={dials.dither.speed}
@@ -196,7 +220,7 @@ export default function App() {
                 {group.heading}
               </h3>
               {group.intro && (
-                <div className="mb-6 md:mb-8 max-w-[72ch] space-y-4 text-gray-500 leading-relaxed text-pretty md:text-sm xl:text-base">
+                <div className="mb-6 md:mb-8 space-y-4 text-gray-500 leading-relaxed text-pretty md:text-sm xl:text-base">
                   {[group.intro].flat().map((paragraph) => (
                     <p key={paragraph} data-build="box" className="whitespace-pre-wrap">{paragraph}</p>
                   ))}
@@ -218,7 +242,7 @@ export default function App() {
                         )}
                       </h4>
                     )}
-                    <div className="row-start-2">
+                    <div data-build="box" className="row-start-2">
                       <Film sources={film.sources} poster={film.poster} title={film.title ?? group.heading} label={film.label} />
                     </div>
                     <div className="row-start-3 mt-5 space-y-4 text-gray-500 leading-relaxed text-pretty max-w-prose md:text-sm xl:text-base">
@@ -365,7 +389,7 @@ export default function App() {
 
           <div className="space-y-0 divide-y divide-gray-200">
           {[
-            { company: "Hightouch", role: "Senior Product Designer", dates: "2025 – Present", url: "https://hightouch.com", brandColor: "#01C167", logo: LOGOS.hightouch },
+            { company: "Hightouch", role: "Senior Product Designer", dates: "2025 – Present", url: "https://hightouch.com", brandColor: "var(--hightouch-accent)", logo: LOGOS.hightouch },
             { company: "DataRobot", role: "Staff Product Designer", dates: "2024 – 2025", url: "https://datarobot.com", brandColor: "#0736C4", logo: LOGOS.dataRobot },
             { company: "New Relic", role: "Senior → Lead Product Designer", dates: "2021 – 2024", url: "https://newrelic.com", brandColor: "#1CE783", logo: LOGOS.newRelic },
             { company: "Pipeline CRM", role: "Product Designer", dates: "2019 – 2021", url: "https://pipelinecrm.com", brandColor: "#0076BC", logo: LOGOS.pipelineCrm },

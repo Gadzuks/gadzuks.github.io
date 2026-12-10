@@ -1,5 +1,48 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Hightouch's brand pink, from the --amplify-colors-pink-* tokens on
+   hightouch.com: the 700 rung on the light page, the 500 rung on the dark one,
+   so the hover accent passes 4.5:1 contrast in both themes. */
+:root {
+  --hightouch-accent: oklch(38.4% 0.1273 342.9);
+}
+
+.dark {
+  --hightouch-accent: oklch(69.39% 0.162 346.91);
+}
+
+/* Dark mode flips the neutral palette instead of adding dark: variants
+   everywhere, so every bg-white / text-gray-* / border-gray-* follows along.
+   "white" is the page background and "black" the strongest ink. */
+.dark {
+  color-scheme: dark;
+  --color-white: oklch(16.5% 0.012 264);
+  --color-black: #fff;
+  --color-gray-50: oklch(19% 0.014 264);
+  --color-gray-100: oklch(22% 0.016 264);
+  --color-gray-200: oklch(28% 0.02 264);
+  --color-gray-300: oklch(40% 0.024 262);
+  --color-gray-400: oklch(62% 0.022 262);
+  --color-gray-500: oklch(72% 0.018 262);
+  --color-gray-600: oklch(80% 0.012 260);
+  --color-gray-700: oklch(87.2% 0.01 258.338);
+  --color-gray-800: oklch(92.8% 0.006 264.531);
+  --color-gray-900: oklch(95.5% 0.004 264);
+  --color-gray-950: oklch(98.5% 0.002 247.839);
+}
+
+html {
+  background-color: var(--color-white, #fff);
+}
+
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
 
 @keyframes cloud-drift {
   from { translate: 300% 0; }

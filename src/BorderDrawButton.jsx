@@ -1,8 +1,11 @@
 import { useState, useRef, useEffect } from "react";
 import { motion } from "motion/react";
+import { isDarkTheme } from "./useTheme";
 
 const BORDER = 1;
 const GRAY = "rgb(17,24,39)";
+const GRAY_DARK = "rgb(239,240,243)";
+const PAPER_DARK = "rgb(12,14,20)";
 
 export default function BorderDrawButton({
   href,
@@ -231,7 +234,8 @@ export default function BorderDrawButton({
       currentBufferRef.current = currentBufferRef.current === "A" ? "B" : "A";
 
       // --- Step 3: Render ---
-      ctx.fillStyle = GRAY;
+      const dark = isDarkTheme();
+      ctx.fillStyle = dark ? GRAY_DARK : GRAY;
 
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
@@ -255,7 +259,7 @@ export default function BorderDrawButton({
       // Clear a white zone behind the text for readability (only when hovered)
       if (fade > 0.01) {
         ctx.globalAlpha = 1;
-        ctx.fillStyle = "white";
+        ctx.fillStyle = dark ? PAPER_DARK : "white";
         const textEl = button.querySelector("[data-text]");
         if (textEl) {
           const btnRect = button.getBoundingClientRect();

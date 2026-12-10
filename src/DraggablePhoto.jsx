@@ -4,7 +4,9 @@ import { motion } from "motion/react";
 export default function DraggablePhoto({
   src340,
   src680,
+  largeWidth = 680,
   placeholder,
+  alt = "",
   initialRotation,
   dragScale,
   hoverScale,
@@ -76,9 +78,9 @@ export default function DraggablePhoto({
         />
         {/* Real image with responsive srcset */}
         <img
-          srcSet={`${src340} 340w, ${src680} 680w`}
+          srcSet={`${src340} 340w, ${src680} ${largeWidth}w`}
           sizes={photoStyle.width}
-          alt=""
+          alt={alt}
           draggable={false}
           onLoad={() => setLoaded(true)}
           className="w-full h-full object-cover"
