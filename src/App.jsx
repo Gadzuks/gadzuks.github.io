@@ -180,7 +180,7 @@ export default function App() {
               <DitheredText
                 text="Hightouch"
                 href="https://hightouch.com"
-                className="text-gray-600 hover:text-[#01C167] transition-colors duration-300"
+                className="text-gray-600 hover:text-[var(--hightouch-accent)] transition-colors duration-300"
                 interval={dials.dither.interval}
                 amount={dials.dither.amount}
                 speed={dials.dither.speed}
@@ -377,7 +377,7 @@ export default function App() {
 
           <div className="space-y-0 divide-y divide-gray-200">
           {[
-            { company: "Hightouch", role: "Senior Product Designer", dates: "2025 – Present", url: "https://hightouch.com", brandColor: "#01C167", logo: LOGOS.hightouch },
+            { company: "Hightouch", role: "Senior Product Designer", dates: "2025 – Present", url: "https://hightouch.com", brandColor: "var(--hightouch-accent)", logo: LOGOS.hightouch },
             { company: "DataRobot", role: "Staff Product Designer", dates: "2024 – 2025", url: "https://datarobot.com", brandColor: "#0736C4", logo: LOGOS.dataRobot },
             { company: "New Relic", role: "Senior → Lead Product Designer", dates: "2021 – 2024", url: "https://newrelic.com", brandColor: "#1CE783", logo: LOGOS.newRelic },
             { company: "Pipeline CRM", role: "Product Designer", dates: "2019 – 2021", url: "https://pipelinecrm.com", brandColor: "#0076BC", logo: LOGOS.pipelineCrm },

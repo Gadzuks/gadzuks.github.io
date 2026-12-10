@@ -2,6 +2,17 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Hightouch's brand pink, from the --amplify-colors-pink-* tokens on
+   hightouch.com: the 700 rung on the light page, the 500 rung on the dark one,
+   so the hover accent passes 4.5:1 contrast in both themes. */
+:root {
+  --hightouch-accent: oklch(38.4% 0.1273 342.9);
+}
+
+.dark {
+  --hightouch-accent: oklch(69.39% 0.162 346.91);
+}
+
 /* Dark mode flips the neutral palette instead of adding dark: variants
    everywhere, so every bg-white / text-gray-* / border-gray-* follows along.
    "white" is the page background and "black" the strongest ink. */
