@@ -13,15 +13,28 @@ const MAX_STEPS_PER_FRAME = 6;
 const BEAD_ON = "radial-gradient(circle at 35% 30%, #FFD2A8 0%, #FB923C 45%, #EA6A1A 100%)";
 const BEAD_OFF = "radial-gradient(circle at 35% 30%, #C9A68A 0%, #9A6A4A 50%, #6B4630 100%)";
 
-// The switch detent. Pulling the bead CATCH_TRAVEL x threshold past the rope's
-// length reaches the catch; on the way, resistance builds until the bead barely
-// moves (it gets to PRE_CATCH x threshold of feed-out). At the catch the switch
-// gives: the bead snaps on to threshold + SNAP and the theme flips.
-const CATCH_TRAVEL = 2;
-const PRE_CATCH = 0.72;
-const SNAP = 9;
+// The switch detent. The catch sits CATCH_TRAVEL x threshold of pull past the
+// rope's length. The first FREE_FRACTION of that is nearly free (the bead
+// follows at FREE_SLOPE px per px pulled); then resistance ramps up until the
+// bead moves CATCH_SLOPE px per px at the catch. There the switch gives: the
+// bead snaps SNAP px on and the theme flips.
+const CATCH_TRAVEL = 2.6;
+const FREE_FRACTION = 0.55;
+const FREE_SLOPE = 0.9;
+const CATCH_SLOPE = 0.3;
+const SNAP = 12;
 const KEY_PULL_MS = 120;
 const KEY_HOLD_MS = 70;
+
+// Chain fed out of the anchor for a pull of `over` px, up to the catch
+function preCatch(over, catchAt) {
+  const free = catchAt * FREE_FRACTION;
+  const o = Math.min(Math.max(over, 0), catchAt);
+  if (o <= free) return o * FREE_SLOPE;
+  const ramp = catchAt - free;
+  const r = (o - free) / ramp;
+  return free * FREE_SLOPE + ramp * (FREE_SLOPE * r - ((FREE_SLOPE - CATCH_SLOPE) * r * r) / 2);
+}
 
 const chainLength = () => (window.innerWidth < 768 ? 84 : 104);
 
@@ -31,7 +44,7 @@ const chainLength = () => (window.innerWidth < 768 ? 84 : 104);
 // pull switch); that slack is reeled back in by a spring once released.
 export default function PullChain({
   threshold = 28,
-  maxStretch = 70,
+  maxStretch = 120,
   gravity = 5000,
   airDrag = 0.996,
   retractStiffness = 320,
@@ -93,14 +106,15 @@ export default function PullChain({
       // Keyboard pull: ease into the catch, give, hold a beat, let go
       const e = performance.now() - s.keyTug.t0;
       s.extraV = 0;
+      const catchAt = p.threshold * CATCH_TRAVEL;
       if (e < KEY_PULL_MS) {
-        s.extra = p.threshold * PRE_CATCH * (1 - (1 - e / KEY_PULL_MS) ** 2.4);
+        s.extra = preCatch(catchAt * (1 - (1 - e / KEY_PULL_MS) ** 2), catchAt);
       } else {
         if (!s.keyTug.fired) {
           s.keyTug.fired = true;
           detent();
         }
-        s.extra = p.threshold + SNAP;
+        s.extra = preCatch(catchAt, catchAt) + SNAP;
         if (e >= KEY_PULL_MS + KEY_HOLD_MS) {
           s.keyTug = null;
           playSwitchRelease(!isDarkTheme());
@@ -303,16 +317,31 @@ export default function PullChain({
     kick((Math.random() < 0.5 ? -1 : 1) * params.current.swayKick * 0.45);
   }
 
+  // Everything that can end a drag goes through endDrag, which is safe to call
+  // more than once. Besides the bead's own pointerup, a drag ends when the
+  // release lands anywhere in the window, when capture is lost, when a move
+  // arrives with no button held, and when the window or tab loses focus, so a
+  // release the page never hears about can't leave the bead stuck to the cursor.
+  const dragListeners = useRef(null);
+
   function onPointerDown(e) {
     lastPress.current = performance.now();
     if (e.button !== 0 || sim.current.keyTug) return;
+    if (sim.current.drag) endDrag();
     primeSwitchSound();
-    e.currentTarget.setPointerCapture(e.pointerId);
+    const el = e.currentTarget;
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch {
+      // The pointer may already be gone; the window listeners still end the drag
+    }
     measureWall();
     const s = sim.current;
     const pt = localPoint(e);
     const end = s.nodes[SEGMENTS];
     s.drag = {
+      pointerId: e.pointerId,
+      el,
       start: pt,
       grab: { x: pt.x - end.x, y: pt.y - end.y },
       tx: end.x,
@@ -326,21 +355,53 @@ export default function PullChain({
       lx: end.x,
       ly: end.y,
     };
+
+    const onMove = (ev) => {
+      if (ev.pointerId !== s.drag?.pointerId) return;
+      if (ev.buttons === 0) endDrag();
+      else dragTo(ev);
+    };
+    const onUp = (ev) => {
+      if (ev.pointerId === s.drag?.pointerId) endDrag();
+    };
+    const onCancel = (ev) => {
+      if (ev.pointerId === s.drag?.pointerId) endDrag(true);
+    };
+    const onLost = () => endDrag();
+    const onBlur = () => endDrag(true);
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") endDrag(true);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+    window.addEventListener("blur", onBlur);
+    document.addEventListener("visibilitychange", onVisibility);
+    el.addEventListener("lostpointercapture", onLost);
+    dragListeners.current = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("visibilitychange", onVisibility);
+      el.removeEventListener("lostpointercapture", onLost);
+    };
+
     if (reduceMotion) return;
     s.extraV = 0;
     wake();
   }
 
-  function onPointerMove(e) {
+  function dragTo(e) {
     const s = sim.current;
     const d = s.drag;
-    if (!d) return;
     const pt = localPoint(e);
     d.dy = pt.y - d.start.y;
     if (Math.hypot(pt.x - d.start.x, d.dy) > 4) d.moved = true;
     const p = params.current;
+    const catchAt = p.threshold * CATCH_TRAVEL;
     if (reduceMotion) {
-      if (!d.toggled && d.dy >= p.threshold * CATCH_TRAVEL) {
+      if (!d.toggled && d.dy >= catchAt) {
         d.toggled = true;
         detent();
       }
@@ -351,20 +412,20 @@ export default function PullChain({
     let y = Math.max(0, pt.y - d.grab.y);
     const dist = Math.hypot(x, y);
     const over = Math.max(0, dist - s.length);
-    const catchAt = p.threshold * CATCH_TRAVEL;
+    const atCatch = preCatch(catchAt, catchAt);
     if (!d.toggled) {
-      // Stiffening toward the catch; only a mostly-downward pull can pass it
-      const u = Math.min(1, over / catchAt);
-      s.extra = p.threshold * PRE_CATCH * (1 - (1 - u) ** 2.4);
+      // Free travel, then building resistance; only a mostly-downward pull can
+      // pass the catch
+      s.extra = preCatch(over, catchAt);
       if (over >= catchAt && y > dist * 0.8) {
         d.toggled = true;
-        s.extra = p.threshold + SNAP;
+        s.extra = atCatch + SNAP;
         detent();
       }
     } else {
       // Past the catch the pull is loose again, up to maxStretch
-      const room = Math.max(1, p.maxStretch - p.threshold - SNAP);
-      s.extra = p.threshold + SNAP + room * (1 - Math.exp(-Math.max(0, over - catchAt) / room));
+      const room = Math.max(1, p.maxStretch - atCatch - SNAP);
+      s.extra = atCatch + SNAP + room * (1 - Math.exp(-Math.max(0, over - catchAt) / room));
     }
     const reach = s.length + s.extra;
     if (dist > reach) {
@@ -382,30 +443,38 @@ export default function PullChain({
     wake();
   }
 
-  function onPointerUp() {
-    lastPress.current = performance.now();
+  function endDrag(cancelled = false) {
     const s = sim.current;
     const d = s.drag;
-    s.drag = null;
     if (!d) return;
-    primeSwitchSound();
+    s.drag = null;
+    lastPress.current = performance.now();
+    dragListeners.current?.();
+    dragListeners.current = null;
+    try {
+      if (d.el.hasPointerCapture(d.pointerId)) d.el.releasePointerCapture(d.pointerId);
+    } catch {
+      // Already released
+    }
     if (d.toggled) playSwitchRelease(!isDarkTheme());
     if (reduceMotion) return;
-    if (!d.moved && !d.toggled) {
+    if (!cancelled && !d.moved && !d.toggled) {
       nudge();
       return;
     }
-    const recent = performance.now() - d.t < 80;
+    const recent = !cancelled && performance.now() - d.t < 80;
     const sway = d.toggled ? params.current.swayKick * (d.vx < 0 ? -0.5 : 0.5) : 0;
     kick((recent ? d.vx : 0) + sway, recent ? d.vy : 0);
   }
 
-  function onPointerCancel() {
-    lastPress.current = performance.now();
-    if (!sim.current.drag) return;
-    sim.current.drag = null;
-    wake();
-  }
+  useEffect(
+    () => () => {
+      dragListeners.current?.();
+      dragListeners.current = null;
+      sim.current.drag = null;
+    },
+    []
+  );
 
   function onPointerEnter(e) {
     if (reduceMotion || sim.current.drag || e.pointerType !== "mouse") return;
@@ -413,10 +482,10 @@ export default function PullChain({
   }
 
   // Real presses are handled by the pointer events above, and the browser's
-  // click that follows them is ignored. A click without one comes from the
-  // keyboard (Enter / Space) or assistive tech, which can't drag.
-  function onClick() {
-    if (performance.now() - lastPress.current < 1000) return;
+  // click that follows them is ignored. Keyboard clicks (Enter / Space, detail
+  // 0) always count, as do clicks from assistive tech that can't drag.
+  function onClick(e) {
+    if (e.detail !== 0 && performance.now() - lastPress.current < 1000) return;
     tug();
   }
 
@@ -435,9 +504,6 @@ export default function PullChain({
         aria-describedby="pull-chain-hint"
         title="Pull down to toggle dark mode"
         onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerCancel}
         onPointerEnter={onPointerEnter}
         onClick={onClick}
         className="group pointer-events-auto absolute -left-[22px] -top-[22px] size-11 cursor-grab active:cursor-grabbing touch-none select-none outline-none [-webkit-tap-highlight-color:transparent]"
