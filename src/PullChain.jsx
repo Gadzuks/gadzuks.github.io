@@ -1,107 +1,327 @@
-import { useRef } from "react";
-import { motion, animate, useMotionValue, useTransform, useReducedMotion } from "motion/react";
+import { useEffect, useRef } from "react";
+import { useReducedMotion } from "motion/react";
 import useTheme from "./useTheme";
 
-const CHAIN_LENGTH = 96;
-const BEAD = 16;
+const SEGMENTS = 20;
+const DOT_SPACING = 5;
+const MAX_DOTS = 64;
+const STEP = 1 / 120;
+const MAX_STEPS_PER_FRAME = 6;
 
 // Bright bead while the lights are on, dimmer once they're off
 const BEAD_ON = "radial-gradient(circle at 35% 30%, #FFD2A8 0%, #FB923C 45%, #EA6A1A 100%)";
 const BEAD_OFF = "radial-gradient(circle at 35% 30%, #C9A68A 0%, #9A6A4A 50%, #6B4630 100%)";
 
+const chainLength = () => (window.innerWidth < 768 ? 84 : 104);
+
+// A Verlet rope: SEGMENTS + 1 point masses under gravity and air drag, held
+// together by max-distance constraints and pinned at the top edge. Pulling the
+// bead past the rope's length feeds extra chain out of the anchor (like a real
+// pull switch); that slack is reeled back in by a spring once released.
 export default function PullChain({
   threshold = 28,
   maxStretch = 70,
-  stiffness = 520,
-  damping = 12,
-  swayKick = 36,
+  gravity = 5000,
+  airDrag = 0.996,
+  retractStiffness = 320,
+  retractDamping = 13,
+  swayKick = 260,
 }) {
   const reduceMotion = useReducedMotion();
   const { theme, toggle } = useTheme({ animate: !reduceMotion });
   const dark = theme === "dark";
 
-  const pull = useMotionValue(0);
-  const swing = useMotionValue(0);
-  const chainHeight = useTransform(pull, (p) => CHAIN_LENGTH + p);
-  const drag = useRef(null);
-  const pullAnim = useRef(null);
+  const anchorRef = useRef(null);
+  const beadRef = useRef(null);
+  const beadInnerRef = useRef(null);
+  const dotRefs = useRef([]);
+  const params = useRef({});
+  params.current = { threshold, maxStretch, gravity, airDrag, retractStiffness, retractDamping, swayKick };
+  const toggleRef = useRef(toggle);
+  toggleRef.current = toggle;
 
-  const spring = { type: "spring", stiffness, damping };
-
-  function springBack(velocity = 0, swingVelocity = swing.getVelocity()) {
-    pullAnim.current?.stop();
-    pullAnim.current = animate(pull, 0, { ...spring, velocity });
-    animate(swing, 0, { type: "spring", stiffness: 120, damping: 4, velocity: swingVelocity });
+  const sim = useRef(null);
+  if (!sim.current) {
+    sim.current = {
+      nodes: [],
+      length: 104,
+      extra: 0,
+      extraV: 0,
+      wallX: Infinity,
+      drag: null,
+      raf: 0,
+      last: 0,
+      acc: 0,
+      calmFrames: 0,
+    };
   }
 
-  // Click or keyboard: a quick tug down and back, with a little sway
+  function resetNodes() {
+    const s = sim.current;
+    s.length = chainLength();
+    const seg = s.length / SEGMENTS;
+    s.nodes = Array.from({ length: SEGMENTS + 1 }, (_, i) => ({ x: 0, y: i * seg, px: 0, py: i * seg }));
+    s.extra = 0;
+    s.extraV = 0;
+  }
+
+  function measureWall() {
+    const rect = anchorRef.current?.getBoundingClientRect();
+    if (rect) sim.current.wallX = document.documentElement.clientWidth - rect.left - 4;
+  }
+
+  function step(dt) {
+    const s = sim.current;
+    const p = params.current;
+    const { nodes, drag } = s;
+    const last = nodes.length - 1;
+
+    if (!drag) {
+      s.extraV += (-p.retractStiffness * s.extra - p.retractDamping * s.extraV) * dt;
+      s.extra = Math.max(-8, s.extra + s.extraV * dt);
+    }
+    const seg = (s.length + s.extra) / SEGMENTS;
+
+    let motion = 0;
+    for (let i = 1; i <= last; i++) {
+      const n = nodes[i];
+      if (i === last && drag) {
+        n.px = n.x;
+        n.py = n.y;
+        n.x = drag.tx;
+        n.y = drag.ty;
+        continue;
+      }
+      const vx = (n.x - n.px) * p.airDrag;
+      const vy = (n.y - n.py) * p.airDrag;
+      n.px = n.x;
+      n.py = n.y;
+      n.x += vx;
+      n.y += vy + p.gravity * dt * dt;
+      motion += Math.abs(vx) + Math.abs(vy);
+    }
+
+    for (let iter = 0; iter < 24; iter++) {
+      for (let i = 0; i < last; i++) {
+        const a = nodes[i];
+        const b = nodes[i + 1];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const d = Math.hypot(dx, dy);
+        if (d <= seg || d === 0) continue;
+        const wa = i === 0 ? 0 : 1;
+        const wb = i + 1 === last && drag ? 0 : 1;
+        if (wa + wb === 0) continue;
+        const k = (d - seg) / d / (wa + wb);
+        a.x += dx * k * wa;
+        a.y += dy * k * wa;
+        b.x -= dx * k * wb;
+        b.y -= dy * k * wb;
+      }
+      for (let i = 1; i <= last; i++) {
+        const n = nodes[i];
+        if (n.x > s.wallX) n.x = s.wallX;
+        if (n.y < 0) n.y = 0;
+      }
+    }
+    return motion;
+  }
+
+  function render() {
+    const s = sim.current;
+    const { nodes } = s;
+    const last = nodes.length - 1;
+
+    // Dots at a fixed spacing along the rope, so fed-out chain adds beads
+    let placed = 0;
+    let carry = 0;
+    for (let i = 0; i < last && placed < MAX_DOTS; i++) {
+      const a = nodes[i];
+      const b = nodes[i + 1];
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      let t = carry;
+      while (t <= len && placed < MAX_DOTS) {
+        const f = len ? t / len : 0;
+        const dot = dotRefs.current[placed++];
+        dot.setAttribute("cx", (a.x + (b.x - a.x) * f).toFixed(2));
+        dot.setAttribute("cy", (a.y + (b.y - a.y) * f).toFixed(2));
+        dot.style.display = "";
+        t += DOT_SPACING;
+      }
+      carry = t - len;
+    }
+    for (let i = placed; i < MAX_DOTS; i++) dotRefs.current[i].style.display = "none";
+
+    const end = nodes[last];
+    const prev = nodes[last - 1];
+    const angle = (Math.atan2(end.x - prev.x, end.y - prev.y) * 180) / Math.PI;
+    beadRef.current.style.translate = `${end.x}px ${end.y}px`;
+    beadInnerRef.current.style.rotate = `${-angle}deg`;
+  }
+
+  function frame(now) {
+    const s = sim.current;
+    s.acc += Math.min(0.05, (now - s.last) / 1000);
+    s.last = now;
+    let motion = 0;
+    let steps = 0;
+    while (s.acc >= STEP && steps < MAX_STEPS_PER_FRAME) {
+      motion += step(STEP);
+      s.acc -= STEP;
+      steps++;
+    }
+    if (steps === MAX_STEPS_PER_FRAME) s.acc = 0;
+    render();
+
+    const settled = !s.drag && motion < 0.02 && Math.abs(s.extra) < 0.05 && Math.abs(s.extraV) < 0.5;
+    s.calmFrames = settled ? s.calmFrames + 1 : 0;
+    if (s.calmFrames > 20) {
+      s.raf = 0;
+      return;
+    }
+    s.raf = requestAnimationFrame(frame);
+  }
+
+  function wake() {
+    const s = sim.current;
+    s.calmFrames = 0;
+    if (s.raf || reduceMotion) return;
+    s.last = performance.now();
+    s.acc = 0;
+    s.raf = requestAnimationFrame(frame);
+  }
+
+  function kick(vx, vy = 0) {
+    const end = sim.current.nodes[SEGMENTS];
+    end.px = end.x - vx * STEP;
+    end.py = end.y - vy * STEP;
+    wake();
+  }
+
+  useEffect(() => {
+    resetNodes();
+    measureWall();
+    render();
+    let width = window.innerWidth;
+    const onResize = () => {
+      measureWall();
+      if (chainLength() !== sim.current.length || reduceMotion) {
+        resetNodes();
+        render();
+      }
+      if (window.innerWidth !== width) wake();
+      width = window.innerWidth;
+    };
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(sim.current.raf);
+      sim.current.raf = 0;
+    };
+  }, [reduceMotion]);
+
+  function localPoint(e) {
+    const rect = anchorRef.current.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  // Click or keyboard: a quick tug that feeds a little chain out, plus a sway
   function tug() {
-    toggle();
+    toggleRef.current();
     if (reduceMotion) return;
-    pullAnim.current?.stop();
-    pullAnim.current = animate(pull, threshold + 6, { duration: 0.12, ease: "easeOut" });
-    const direction = Math.random() < 0.5 ? -1 : 1;
-    pullAnim.current.then(() => springBack(0, swayKick * direction));
+    sim.current.extraV = 420;
+    kick((Math.random() < 0.5 ? -1 : 1) * params.current.swayKick * 0.6);
   }
 
   function onPointerDown(e) {
     if (e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    pullAnim.current?.stop();
-    drag.current = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, moved: false, toggled: false };
+    measureWall();
+    const s = sim.current;
+    const pt = localPoint(e);
+    const end = s.nodes[SEGMENTS];
+    s.drag = {
+      start: pt,
+      grab: { x: pt.x - end.x, y: pt.y - end.y },
+      tx: end.x,
+      ty: end.y,
+      moved: false,
+      toggled: false,
+      dy: 0,
+      vx: 0,
+      vy: 0,
+      t: performance.now(),
+      lx: end.x,
+      ly: end.y,
+    };
+    if (reduceMotion) return;
+    s.extraV = 0;
+    wake();
   }
 
   function onPointerMove(e) {
-    const d = drag.current;
+    const s = sim.current;
+    const d = s.drag;
     if (!d) return;
-    d.dx = e.clientX - d.x;
-    d.dy = e.clientY - d.y;
-    if (Math.hypot(d.dx, d.dy) > 4) d.moved = true;
+    const pt = localPoint(e);
+    d.dy = pt.y - d.start.y;
+    if (Math.hypot(pt.x - d.start.x, d.dy) > 4) d.moved = true;
     if (reduceMotion) return;
+    const p = params.current;
 
-    // Exponential rubber band: free at first, stiffer the further it goes
-    const stretched = maxStretch * (1 - Math.exp(-Math.max(0, d.dy) / maxStretch));
-    pull.set(stretched);
-    const angle = (Math.atan2(d.dx, CHAIN_LENGTH + stretched + BEAD) * 180) / Math.PI;
-    swing.set(Math.max(-35, Math.min(35, angle * 0.8)));
-
-    if (!d.toggled && stretched >= threshold) {
-      d.toggled = true;
-      toggle();
+    let x = Math.min(pt.x - d.grab.x, s.wallX);
+    let y = Math.max(0, pt.y - d.grab.y);
+    const dist = Math.hypot(x, y);
+    const over = dist - s.length;
+    s.extra = over > 0 ? p.maxStretch * (1 - Math.exp(-over / p.maxStretch)) : 0;
+    const reach = s.length + s.extra;
+    if (dist > reach) {
+      x *= reach / dist;
+      y *= reach / dist;
     }
+
+    const now = performance.now();
+    const dt = Math.max(1, now - d.t) / 1000;
+    d.vx = d.vx * 0.6 + ((x - d.lx) / dt) * 0.4;
+    d.vy = d.vy * 0.6 + ((y - d.ly) / dt) * 0.4;
+    d.t = now;
+    d.lx = d.tx = x;
+    d.ly = d.ty = y;
+
+    if (!d.toggled && s.extra >= p.threshold && y > dist * 0.5) {
+      d.toggled = true;
+      toggleRef.current();
+    }
+    wake();
   }
 
   function onPointerUp() {
-    const d = drag.current;
-    drag.current = null;
+    const s = sim.current;
+    const d = s.drag;
+    s.drag = null;
     if (!d) return;
     if (reduceMotion) {
-      if (!d.moved || d.dy >= threshold) toggle();
+      if (!d.moved || d.dy >= params.current.threshold) toggleRef.current();
       return;
     }
     if (!d.moved && !d.toggled) {
       tug();
       return;
     }
-    const kick = d.toggled ? swayKick * (d.dx < 0 ? 1 : -1) : 0;
-    springBack(pull.getVelocity(), swing.getVelocity() + kick);
+    const recent = performance.now() - d.t < 80;
+    const sway = d.toggled ? params.current.swayKick * (d.vx < 0 ? -0.5 : 0.5) : 0;
+    kick((recent ? d.vx : 0) + sway, recent ? d.vy : 0);
   }
 
   function onPointerCancel() {
-    if (!drag.current) return;
-    drag.current = null;
-    if (!reduceMotion) springBack();
+    if (!sim.current.drag) return;
+    sim.current.drag = null;
+    wake();
   }
 
   function onPointerEnter(e) {
-    if (reduceMotion || drag.current || e.pointerType !== "mouse") return;
-    pullAnim.current?.stop();
-    pullAnim.current = animate(pull, 4, spring);
-  }
-
-  function onPointerLeave() {
-    if (reduceMotion || drag.current) return;
-    springBack();
+    if (reduceMotion || sim.current.drag || e.pointerType !== "mouse") return;
+    kick((Math.random() < 0.5 ? -1 : 1) * 70);
   }
 
   // Pointer input is handled above; this catches Enter / Space (detail 0)
@@ -111,52 +331,32 @@ export default function PullChain({
   }
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-30">
-      <div className="relative mx-auto max-w-6xl">
-        <div className="absolute top-0 right-6 md:right-16 lg:right-24 origin-top-right scale-[0.8] md:scale-100">
-          <button
-            type="button"
-            aria-label="Dark mode"
-            aria-pressed={dark}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerCancel}
-            onPointerEnter={onPointerEnter}
-            onPointerLeave={onPointerLeave}
-            onClick={onClick}
-            className="group pointer-events-auto relative block w-11 cursor-grab active:cursor-grabbing touch-none select-none outline-none text-gray-900 [-webkit-tap-highlight-color:transparent]"
-            style={{ height: CHAIN_LENGTH + BEAD + 12 }}
-          >
-            <motion.span
-              aria-hidden="true"
-              className="absolute inset-0 block"
-              style={{ rotate: swing, originX: "50%", originY: 0 }}
-            >
-              <motion.span
-                className="absolute left-1/2 top-0 block w-1 -translate-x-1/2"
-                style={{
-                  height: chainHeight,
-                  backgroundImage: "radial-gradient(circle, currentColor 1.1px, transparent 1.5px)",
-                  backgroundSize: "4px 5px",
-                  backgroundPosition: "center bottom",
-                  backgroundRepeat: "repeat-y",
-                }}
-              />
-              <motion.span
-                className="absolute left-1/2 block -translate-x-1/2 rounded-full ring-offset-2 ring-offset-white transition-[scale] duration-200 group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-gray-900"
-                style={{
-                  top: CHAIN_LENGTH - 1,
-                  width: BEAD - 3,
-                  height: BEAD,
-                  y: pull,
-                  background: dark ? BEAD_OFF : BEAD_ON,
-                }}
-              />
-            </motion.span>
-          </button>
-        </div>
-      </div>
+    <div ref={anchorRef} className="pointer-events-none absolute top-0 right-7 md:right-14 z-30 text-gray-900">
+      <svg aria-hidden="true" width="1" height="1" className="absolute left-0 top-0 overflow-visible">
+        {Array.from({ length: MAX_DOTS }, (_, i) => (
+          <circle key={i} ref={(el) => (dotRefs.current[i] = el)} r="1.1" fill="currentColor" style={{ display: "none" }} />
+        ))}
+      </svg>
+      <button
+        ref={beadRef}
+        type="button"
+        aria-label="Dark mode"
+        aria-pressed={dark}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        onPointerEnter={onPointerEnter}
+        onClick={onClick}
+        className="group pointer-events-auto absolute -left-[22px] -top-[22px] size-11 cursor-grab active:cursor-grabbing touch-none select-none outline-none [-webkit-tap-highlight-color:transparent]"
+      >
+        <span ref={beadInnerRef} aria-hidden="true" className="absolute left-1/2 top-1/2 block origin-top">
+          <span
+            className="absolute -left-[6.5px] -top-px block h-4 w-[13px] rounded-full ring-offset-2 ring-offset-white transition-[scale] duration-200 group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-gray-900"
+            style={{ background: dark ? BEAD_OFF : BEAD_ON }}
+          />
+        </span>
+      </button>
     </div>
   );
 }

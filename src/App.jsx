@@ -106,9 +106,11 @@ export default function App() {
     chain: {
       threshold: [28, 10, 60, 1],
       maxStretch: [70, 30, 140, 1],
-      stiffness: [520, 100, 1000, 10],
-      damping: [12, 4, 40, 1],
-      swayKick: [36, 0, 120, 2],
+      gravity: [5000, 500, 12000, 100],
+      airDrag: [0.996, 0.97, 1, 0.001],
+      retractStiffness: [320, 50, 1000, 10],
+      retractDamping: [13, 2, 40, 1],
+      swayKick: [260, 0, 800, 10],
     },
   });
 
