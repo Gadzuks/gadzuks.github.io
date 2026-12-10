@@ -185,14 +185,14 @@ export default function App() {
           PRODUCT FILMS
         </h2>
 
-        <div className="space-y-24 md:space-y-28">
+        <div className="space-y-20 md:space-y-24">
           {FILM_GROUPS.map((group) => (
             <div key={group.heading}>
-              <h3 data-build="type" className={`text-2xl md:text-4xl font-bold text-balance ${group.intro ? "mb-5" : "mb-10 md:mb-12"}`}>
+              <h3 data-build="type" className={`text-[22px] md:text-2xl lg:text-[28px] leading-tight font-bold text-balance ${group.intro ? "mb-3" : "mb-6 md:mb-8"}`}>
                 {group.heading}
               </h3>
               {group.intro && (
-                <div className="mb-10 md:mb-12 max-w-[72ch] space-y-4 text-gray-600 leading-relaxed text-pretty lg:text-lg">
+                <div className="mb-6 md:mb-8 max-w-[72ch] space-y-4 text-gray-500 leading-relaxed text-pretty md:text-sm xl:text-base">
                   {[group.intro].flat().map((paragraph) => (
                     <p key={paragraph} data-build="box" className="whitespace-pre-wrap">{paragraph}</p>
                   ))}
@@ -219,7 +219,7 @@ export default function App() {
                       </h4>
                     )}
                     <div className="row-start-3">
-                      <Film sources={film.sources} poster={film.poster} label={film.label} />
+                      <Film sources={film.sources} poster={film.poster} title={film.title ?? group.heading} label={film.label} />
                     </div>
                     <div className="row-start-4 mt-5 space-y-4 text-gray-500 leading-relaxed text-pretty max-w-prose md:text-sm xl:text-base">
                       {[film.caption].flat().map((paragraph) => (
