@@ -133,6 +133,7 @@ export default function App() {
               src340={photo.src340}
               src680={photo.src680}
               placeholder={photo.placeholder}
+              alt={photo.alt}
               initialRotation={initial.rotations[i]}
               dragScale={dials.drag.scale}
               hoverScale={dials.drag.hoverScale}

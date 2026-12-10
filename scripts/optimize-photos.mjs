@@ -19,6 +19,7 @@ const ASPECT_RATIOS = {
   "porch-steps-with-pumpkins-fall": "4 / 3",
   "pinnacle-rock-viewpoint-galapagos": "3 / 4",
   "groom-portrait-navy-suit-wedding-day": "2 / 3",
+  "joe-holding-chewy-at-home": "3 / 4",
 };
 
 async function run() {

@@ -5,6 +5,7 @@ export default function DraggablePhoto({
   src340,
   src680,
   placeholder,
+  alt = "",
   initialRotation,
   dragScale,
   hoverScale,
@@ -78,7 +79,7 @@ export default function DraggablePhoto({
         <img
           srcSet={`${src340} 340w, ${src680} 680w`}
           sizes={photoStyle.width}
-          alt=""
+          alt={alt}
           draggable={false}
           onLoad={() => setLoaded(true)}
           className="w-full h-full object-cover"
