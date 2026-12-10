@@ -1,7 +1,8 @@
 import { LOGOS } from "./companyLogos";
 
 // Product films shown in the home page's Product Films section, grouped by
-// the piece of work they belong to. Each group has a heading and its films,
+// the piece of work they belong to. Each group has a heading, an optional
+// `intro` (the problem, as a string or an array of paragraphs) and its films,
 // shown two up. To add a film, put its webm and mp4 in public/videos/ and its
 // poster in public/pictures/, named <name>-agent-story, then add an entry to
 // its group's `films` (or a new group). Each film's optional `title` is its
@@ -21,15 +22,15 @@ const film = (name) => ({
 export const FILM_GROUPS = [
   {
     heading: "Making Agent Answers Trustworthy",
+    intro:
+      "Even a simple question about business data, 'what was our profit last quarter?', depends on assumptions like which revenue counts, which costs come out, and what 'last quarter' means.  When asking an agent, they latently make those calls.  Even when getting a plausible sounding answer, a good amount of the time marketers would only feel confident if they asked a data specialist how to accurately answer a question.  Our solution was to show which assumptions the agent is using and the SQL behind them, and let data specialists verify them.",
     films: [
       {
         company: "Hightouch",
         logo: LOGOS.hightouch,
-        title: "Showing the Agent's Assumptions",
-        caption: [
-          "Even a simple question about business data, 'what was our profit last quarter?', depends on assumptions like which revenue counts, which costs come out, and what 'last quarter' means.  When asking an agent, they latently make those calls.  Even when getting a plausible sounding answer, a good amount of the time marketers would only feel confident if they asked a data specialist how to accurately answer a question.  Our solution was to show which assumptions the agent is using and the SQL behind them.",
-          "I designed the chat experience of surfacing these assumptions, and a review interface for data specialists to approve or correct them into a definition.  Once a definition is verified, the agent uses it from then on in future sessions.",
-        ],
+        title: "Surfacing Assumptions in Chat",
+        caption:
+          "I designed how the agent surfaces its assumptions in chat.  When a marketer asks a question, the answer shows which definitions the agent assumed and the SQL behind them, and each new assumption is sent to a review queue.",
         label:
           "Screen recording of the Hightouch agent answering a question about loyalty members. Hovering its citations shows the definitions it used, with Loyalty member marked Assumed. Opening Loyalty member shows its proposed SQL, and a message confirms it is waiting for review by approvers.",
         ...film("definitions-agent-story"),
@@ -37,9 +38,9 @@ export const FILM_GROUPS = [
       {
         company: "Hightouch",
         logo: LOGOS.hightouch,
-        title: "Reviewing What the Agent Assumed",
+        title: "Verifying Definitions",
         caption:
-          "Assumptions only help if someone owns them. Approvers review each assumed definition with its SQL and where it was used, and one click verifies it so every later answer cites it in green.",
+          "I designed the review queue where a data specialist checks the business definition and SQL behind each assumption, then approves or corrects it.  Once a definition is verified, the agent uses it from then on in future sessions.",
         label:
           "Screen recording of the Hightouch Definitions list filtered to Needs review. An approver opens the assumed definition Lapsed shopper, reviews its SQL and the session that used it, and verifies it. A later question to the agent then cites Lapsed shopper as Verified.",
         ...film("approvers-agent-story"),

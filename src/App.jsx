@@ -188,9 +188,16 @@ export default function App() {
         <div className="space-y-24 md:space-y-28">
           {FILM_GROUPS.map((group) => (
             <div key={group.heading}>
-              <h3 data-build="type" className="text-2xl md:text-4xl font-bold mb-10 md:mb-12 text-balance">
+              <h3 data-build="type" className={`text-2xl md:text-4xl font-bold text-balance ${group.intro ? "mb-5" : "mb-10 md:mb-12"}`}>
                 {group.heading}
               </h3>
+              {group.intro && (
+                <div className="mb-10 md:mb-12 max-w-[72ch] space-y-4 text-gray-600 leading-relaxed text-pretty lg:text-lg">
+                  {[group.intro].flat().map((paragraph) => (
+                    <p key={paragraph} data-build="box" className="whitespace-pre-wrap">{paragraph}</p>
+                  ))}
+                </div>
+              )}
 
               {/* Each card spans four rows of the grid (label, title, film,
                   caption) as a subgrid, so cards side by side line up their
