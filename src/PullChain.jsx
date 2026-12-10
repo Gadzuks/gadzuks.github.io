@@ -9,9 +9,7 @@ const MAX_DOTS = 64;
 const STEP = 1 / 120;
 const MAX_STEPS_PER_FRAME = 6;
 
-// Bright bead while the lights are on, dimmer once they're off
-const BEAD_ON = "radial-gradient(circle at 35% 30%, #FFD2A8 0%, #FB923C 45%, #EA6A1A 100%)";
-const BEAD_OFF = "radial-gradient(circle at 35% 30%, #C9A68A 0%, #9A6A4A 50%, #6B4630 100%)";
+const BEAD = "radial-gradient(circle at 35% 30%, #C9A68A 0%, #9A6A4A 50%, #6B4630 100%)";
 
 // The switch detent. The catch sits CATCH_TRAVEL x threshold of pull past the
 // rope's length. The first FREE_FRACTION of that is nearly free (the bead
@@ -512,7 +510,7 @@ export default function PullChain({
           <span
             ref={beadShapeRef}
             className="absolute -left-[6.5px] -top-px block h-4 w-[13px] rounded-full ring-offset-2 ring-offset-white transition-[scale] duration-200 group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-gray-900"
-            style={{ background: dark ? BEAD_OFF : BEAD_ON }}
+            style={{ background: BEAD }}
           />
         </span>
       </button>
