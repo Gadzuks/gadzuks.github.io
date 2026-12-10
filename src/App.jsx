@@ -185,10 +185,16 @@ export default function App() {
           PRODUCT FILMS
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 items-start gap-x-10 lg:gap-x-12 gap-y-20">
+        {/* Each card spans four rows of the grid (label, title, film, caption)
+            as a subgrid, so cards side by side line up their films and
+            captions even when one title wraps to more lines */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 lg:gap-x-12 -mb-20">
           {FILMS.map((film) => (
-            <article key={film.title} className="min-w-0">
-              <p data-build="stamp" className="text-sm text-gray-400 mb-3 w-fit">{film.company}</p>
+            <article key={film.title} className="min-w-0 grid grid-rows-subgrid row-span-4 content-start pb-20">
+              <p data-build="stamp" className="text-sm text-gray-400 mb-3 w-fit">
+                <CompanyLogo logo={film.logo} />
+                {film.company}
+              </p>
               <h3 data-build="type" className="text-2xl lg:text-3xl font-bold mb-6 text-balance">
                 {film.href ? (
                   <a href={film.href} className="hover:text-gray-500 transition-colors">{film.title}</a>
@@ -197,7 +203,7 @@ export default function App() {
                 )}
               </h3>
               <Film sources={film.sources} poster={film.poster} label={film.label} />
-              <p data-build="box" className="mt-4 text-gray-500 w-fit text-pretty">{film.caption}</p>
+              <p data-build="box" className="mt-5 text-gray-500 leading-relaxed text-pretty max-w-prose md:text-sm xl:text-base">{film.caption}</p>
             </article>
           ))}
         </div>
