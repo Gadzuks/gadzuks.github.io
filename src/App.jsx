@@ -230,7 +230,7 @@ export default function App() {
                         )}
                       </h4>
                     )}
-                    <div className="row-start-2">
+                    <div data-build="box" className="row-start-2">
                       <Film sources={film.sources} poster={film.poster} title={film.title ?? group.heading} label={film.label} />
                     </div>
                     <div className="row-start-3 mt-5 space-y-4 text-gray-500 leading-relaxed text-pretty max-w-prose md:text-sm xl:text-base">
