@@ -1,6 +1,8 @@
 import { useRef, useEffect } from "react";
+import { isDarkTheme } from "./useTheme";
 
 const COLOR_IDLE = [17, 24, 39];
+const COLOR_IDLE_DARK = [239, 240, 243];
 const COLOR_HOVER = [251, 146, 60];
 
 export default function WavyUnderline({
@@ -68,9 +70,10 @@ export default function WavyUnderline({
       const fade = fadeRef.current;
 
       // Interpolate color
-      const r = Math.round(COLOR_IDLE[0] + (COLOR_HOVER[0] - COLOR_IDLE[0]) * fade);
-      const g = Math.round(COLOR_IDLE[1] + (COLOR_HOVER[1] - COLOR_IDLE[1]) * fade);
-      const b = Math.round(COLOR_IDLE[2] + (COLOR_HOVER[2] - COLOR_IDLE[2]) * fade);
+      const idle = isDarkTheme() ? COLOR_IDLE_DARK : COLOR_IDLE;
+      const r = Math.round(idle[0] + (COLOR_HOVER[0] - idle[0]) * fade);
+      const g = Math.round(idle[1] + (COLOR_HOVER[1] - idle[1]) * fade);
+      const b = Math.round(idle[2] + (COLOR_HOVER[2] - idle[2]) * fade);
       ctx.fillStyle = `rgb(${r},${g},${b})`;
 
       // Draw dots flowing along sine wave

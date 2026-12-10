@@ -23,13 +23,13 @@ export default function Cloud({ variant = 0, size = 20, filled = false, classNam
       viewBox={cloud.viewBox}
       width={size}
       height={size * 0.55}
-      fill={filled ? "white" : "none"}
+      fill="none"
       stroke="currentColor"
       strokeWidth={0.3}
       strokeLinejoin="round"
       aria-hidden="true"
       className={className}
-      style={style}
+      style={filled ? { fill: "var(--color-white, #fff)", ...style } : style}
     >
       <path d={cloud.path} />
     </svg>
