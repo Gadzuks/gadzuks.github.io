@@ -208,7 +208,7 @@ export default function App() {
                 {group.heading}
               </h3>
               {group.intro && (
-                <div className="mb-6 md:mb-8 max-w-[72ch] space-y-4 text-gray-500 leading-relaxed text-pretty md:text-sm xl:text-base">
+                <div className="mb-6 md:mb-8 space-y-4 text-gray-500 leading-relaxed text-pretty md:text-sm xl:text-base">
                   {[group.intro].flat().map((paragraph) => (
                     <p key={paragraph} data-build="box" className="whitespace-pre-wrap">{paragraph}</p>
                   ))}
