@@ -2,7 +2,7 @@ import { useRef, useEffect } from "react";
 import { isDarkTheme } from "./useTheme";
 
 const COLOR_IDLE = [17, 24, 39];
-const COLOR_IDLE_DARK = [239, 240, 243];
+const COLOR_IDLE_DARK = [226, 224, 218];
 const COLOR_HOVER = [251, 146, 60];
 
 export default function WavyUnderline({

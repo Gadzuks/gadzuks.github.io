@@ -15,22 +15,40 @@
 
 /* Dark mode flips the neutral palette instead of adding dark: variants
    everywhere, so every bg-white / text-gray-* / border-gray-* follows along.
-   "white" is the page background and "black" the strongest ink. */
+   "white" is the page background and "black" the strongest ink.
+
+   A warm near-black with off-white ink rather than pure black and white:
+   the background and surface steps follow Radix's sand dark scale (sand-1,
+   sand-2, sand-3, sand-6, sand-7), primary ink sits near Material's 87%
+   high-emphasis white, warmed, and each text step stays above 4.5:1 on both
+   the page and the film frames. */
 .dark {
   color-scheme: dark;
-  --color-white: oklch(16.5% 0.012 264);
+  --color-white: #111110;
   --color-black: #fff;
-  --color-gray-50: oklch(19% 0.014 264);
-  --color-gray-100: oklch(22% 0.016 264);
-  --color-gray-200: oklch(28% 0.02 264);
-  --color-gray-300: oklch(40% 0.024 262);
-  --color-gray-400: oklch(62% 0.022 262);
-  --color-gray-500: oklch(72% 0.018 262);
-  --color-gray-600: oklch(80% 0.012 260);
-  --color-gray-700: oklch(87.2% 0.01 258.338);
-  --color-gray-800: oklch(92.8% 0.006 264.531);
-  --color-gray-900: oklch(95.5% 0.004 264);
-  --color-gray-950: oklch(98.5% 0.002 247.839);
+  --color-gray-50: #191918;
+  --color-gray-100: #222221;
+  --color-gray-200: #3b3a37;
+  --color-gray-300: #494844;
+  --color-gray-400: #8f8d86;
+  --color-gray-500: #a5a39c;
+  --color-gray-600: #b5b3ad;
+  --color-gray-700: #c9c7c1;
+  --color-gray-800: #d7d5cf;
+  --color-gray-900: #e2e0da;
+  --color-gray-950: #eeeeec;
+}
+
+/* Photos and films: a touch dimmer so bright frames don't glow against the
+   dark page, with a hairline edge in place of shadows that vanish on it */
+.dark :is(img, video) {
+  filter: brightness(0.9);
+}
+
+.dark [data-build="carry"] > div,
+.dark [data-build="box"] figure > div {
+  outline: 1px solid rgb(255 255 255 / 0.06);
+  outline-offset: -1px;
 }
 
 html {
