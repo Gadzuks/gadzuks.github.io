@@ -179,14 +179,14 @@ export default function App() {
         </div>
       </section>
 
-      {/* Product Films */}
-      <section id="films" className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto pt-32 scroll-mt-8">
-        <h2 data-build="box" className="text-sm font-semibold tracking-widest text-gray-900 border-b border-gray-900 inline-block pb-1 mb-20">
-          PRODUCT FILMS
+      {/* Recent Work */}
+      <section id="recent-work" aria-labelledby="recent-work-heading" className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto pt-32 scroll-mt-8">
+        <h2 id="recent-work-heading" data-build="box" className="text-sm font-semibold tracking-widest text-gray-900 border-b border-gray-900 inline-block pb-1 mb-20">
+          RECENT WORK
         </h2>
 
         <div className="space-y-20 md:space-y-24">
-          {FILM_GROUPS.map((group) => (
+          {FILM_GROUPS.filter((group) => !group.hidden).map((group) => (
             <div key={group.heading}>
               <p data-build="stamp" className="text-sm text-gray-400 mb-3 w-fit">
                 <CompanyLogo logo={group.logo} />

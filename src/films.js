@@ -1,6 +1,6 @@
 import { LOGOS } from "./companyLogos";
 
-// Product films shown in the home page's Product Films section, grouped by
+// Product films shown in the home page's Recent Work section, grouped by
 // the piece of work they belong to. Each group has a company (shown once,
 // with its logo, above the heading), a heading, an optional `intro` (the
 // problem, as a string or an array of paragraphs) and its films, shown two
@@ -10,7 +10,9 @@ import { LOGOS } from "./companyLogos";
 // short subtitle under the group heading; leave it out for a film that is
 // alone in its group, so it doesn't repeat the heading. `href` is optional:
 // set it to link the film's title to a case study page. `caption` is a
-// string, or an array of strings for a caption of several paragraphs.
+// string, or an array of strings for a caption of several paragraphs. A
+// group with `hidden: true` is kept here but not rendered, and none of its
+// media loads.
 
 const film = (name) => ({
   sources: [
@@ -47,6 +49,8 @@ export const FILM_GROUPS = [
     ],
   },
   {
+    // Hidden for now; remove `hidden` to show it again
+    hidden: true,
     company: "Hightouch",
     logo: LOGOS.hightouch,
     heading: "Planning the Calendar with Data",
