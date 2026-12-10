@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "motion/react";
-import useTheme from "./useTheme";
+import useTheme, { isDarkTheme } from "./useTheme";
+import { primeSwitchSound, playSwitchClick, playSwitchRelease } from "./switchClick";
 
 const SEGMENTS = 20;
 const DOT_SPACING = 5;
@@ -11,6 +12,16 @@ const MAX_STEPS_PER_FRAME = 6;
 // Bright bead while the lights are on, dimmer once they're off
 const BEAD_ON = "radial-gradient(circle at 35% 30%, #FFD2A8 0%, #FB923C 45%, #EA6A1A 100%)";
 const BEAD_OFF = "radial-gradient(circle at 35% 30%, #C9A68A 0%, #9A6A4A 50%, #6B4630 100%)";
+
+// The switch detent. Pulling the bead CATCH_TRAVEL x threshold past the rope's
+// length reaches the catch; on the way, resistance builds until the bead barely
+// moves (it gets to PRE_CATCH x threshold of feed-out). At the catch the switch
+// gives: the bead snaps on to threshold + SNAP and the theme flips.
+const CATCH_TRAVEL = 2;
+const PRE_CATCH = 0.72;
+const SNAP = 9;
+const KEY_PULL_MS = 120;
+const KEY_HOLD_MS = 70;
 
 const chainLength = () => (window.innerWidth < 768 ? 84 : 104);
 
@@ -34,6 +45,7 @@ export default function PullChain({
   const anchorRef = useRef(null);
   const beadRef = useRef(null);
   const beadInnerRef = useRef(null);
+  const beadShapeRef = useRef(null);
   const dotRefs = useRef([]);
   const params = useRef({});
   params.current = { threshold, maxStretch, gravity, airDrag, retractStiffness, retractDamping, swayKick };
@@ -77,7 +89,24 @@ export default function PullChain({
     const { nodes, drag } = s;
     const last = nodes.length - 1;
 
-    if (!drag) {
+    if (s.keyTug) {
+      // Keyboard pull: ease into the catch, give, hold a beat, let go
+      const e = performance.now() - s.keyTug.t0;
+      s.extraV = 0;
+      if (e < KEY_PULL_MS) {
+        s.extra = p.threshold * PRE_CATCH * (1 - (1 - e / KEY_PULL_MS) ** 2.4);
+      } else {
+        if (!s.keyTug.fired) {
+          s.keyTug.fired = true;
+          detent();
+        }
+        s.extra = p.threshold + SNAP;
+        if (e >= KEY_PULL_MS + KEY_HOLD_MS) {
+          s.keyTug = null;
+          playSwitchRelease(!isDarkTheme());
+        }
+      }
+    } else if (!drag) {
       s.extraV += (-p.retractStiffness * s.extra - p.retractDamping * s.extraV) * dt;
       s.extra = Math.max(-8, s.extra + s.extraV * dt);
     }
@@ -174,7 +203,7 @@ export default function PullChain({
     if (steps === MAX_STEPS_PER_FRAME) s.acc = 0;
     render();
 
-    const settled = !s.drag && motion < 0.02 && Math.abs(s.extra) < 0.05 && Math.abs(s.extraV) < 0.5;
+    const settled = !s.drag && !s.keyTug && motion < 0.02 && Math.abs(s.extra) < 0.05 && Math.abs(s.extraV) < 0.5;
     s.calmFrames = settled ? s.calmFrames + 1 : 0;
     if (s.calmFrames > 20) {
       s.raf = 0;
@@ -198,6 +227,13 @@ export default function PullChain({
     end.py = end.y - vy * STEP;
     wake();
   }
+
+  // iOS only unlocks audio on a touch release, which comes after the detent
+  // in a pull, so any earlier tap on the page readies the click (silently)
+  useEffect(() => {
+    window.addEventListener("touchend", primeSwitchSound, { once: true, passive: true });
+    return () => window.removeEventListener("touchend", primeSwitchSound);
+  }, []);
 
   useEffect(() => {
     resetNodes();
@@ -226,12 +262,38 @@ export default function PullChain({
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   }
 
-  // Keyboard: a quick simulated tug that feeds a little chain out and switches
-  function tug() {
+  // The switch gives: flip the theme on this exact frame, click, buzz, and
+  // send a crisp tick through the bead and chain
+  function detent() {
     toggleRef.current();
+    playSwitchClick(!isDarkTheme());
+    try {
+      navigator.vibrate?.(12);
+    } catch {
+      // Vibration can be blocked by permissions policy
+    }
     if (reduceMotion) return;
-    sim.current.extraV = 420;
-    kick((Math.random() < 0.5 ? -1 : 1) * params.current.swayKick * 0.6);
+    beadShapeRef.current?.animate(
+      [{ transform: "scale(1.22, 0.82)" }, { transform: "scale(0.94, 1.06)", offset: 0.45 }, { transform: "scale(1)" }],
+      { duration: 180, easing: "cubic-bezier(0.2, 0.8, 0.3, 1)" }
+    );
+    const { nodes } = sim.current;
+    for (let i = 1; i < nodes.length - 1; i++) {
+      nodes[i].px -= (i % 2 ? 1 : -1) * 1.6 * Math.sin((Math.PI * i) / nodes.length);
+    }
+    wake();
+  }
+
+  // Keyboard (or assistive tech): a simulated pull through the detent
+  function tug() {
+    primeSwitchSound();
+    if (reduceMotion) {
+      detent();
+      return;
+    }
+    if (sim.current.keyTug || sim.current.drag) return;
+    sim.current.keyTug = { t0: performance.now(), fired: false };
+    wake();
   }
 
   // A plain click or tap only jiggles the chain; switching takes a real pull
@@ -243,7 +305,8 @@ export default function PullChain({
 
   function onPointerDown(e) {
     lastPress.current = performance.now();
-    if (e.button !== 0) return;
+    if (e.button !== 0 || sim.current.keyTug) return;
+    primeSwitchSound();
     e.currentTarget.setPointerCapture(e.pointerId);
     measureWall();
     const s = sim.current;
@@ -275,14 +338,34 @@ export default function PullChain({
     const pt = localPoint(e);
     d.dy = pt.y - d.start.y;
     if (Math.hypot(pt.x - d.start.x, d.dy) > 4) d.moved = true;
-    if (reduceMotion) return;
     const p = params.current;
+    if (reduceMotion) {
+      if (!d.toggled && d.dy >= p.threshold * CATCH_TRAVEL) {
+        d.toggled = true;
+        detent();
+      }
+      return;
+    }
 
     let x = Math.min(pt.x - d.grab.x, s.wallX);
     let y = Math.max(0, pt.y - d.grab.y);
     const dist = Math.hypot(x, y);
-    const over = dist - s.length;
-    s.extra = over > 0 ? p.maxStretch * (1 - Math.exp(-over / p.maxStretch)) : 0;
+    const over = Math.max(0, dist - s.length);
+    const catchAt = p.threshold * CATCH_TRAVEL;
+    if (!d.toggled) {
+      // Stiffening toward the catch; only a mostly-downward pull can pass it
+      const u = Math.min(1, over / catchAt);
+      s.extra = p.threshold * PRE_CATCH * (1 - (1 - u) ** 2.4);
+      if (over >= catchAt && y > dist * 0.8) {
+        d.toggled = true;
+        s.extra = p.threshold + SNAP;
+        detent();
+      }
+    } else {
+      // Past the catch the pull is loose again, up to maxStretch
+      const room = Math.max(1, p.maxStretch - p.threshold - SNAP);
+      s.extra = p.threshold + SNAP + room * (1 - Math.exp(-Math.max(0, over - catchAt) / room));
+    }
     const reach = s.length + s.extra;
     if (dist > reach) {
       x *= reach / dist;
@@ -296,11 +379,6 @@ export default function PullChain({
     d.t = now;
     d.lx = d.tx = x;
     d.ly = d.ty = y;
-
-    if (!d.toggled && y - s.length >= p.threshold) {
-      d.toggled = true;
-      toggleRef.current();
-    }
     wake();
   }
 
@@ -310,10 +388,9 @@ export default function PullChain({
     const d = s.drag;
     s.drag = null;
     if (!d) return;
-    if (reduceMotion) {
-      if (d.dy >= params.current.threshold) toggleRef.current();
-      return;
-    }
+    primeSwitchSound();
+    if (d.toggled) playSwitchRelease(!isDarkTheme());
+    if (reduceMotion) return;
     if (!d.moved && !d.toggled) {
       nudge();
       return;
@@ -367,6 +444,7 @@ export default function PullChain({
       >
         <span ref={beadInnerRef} aria-hidden="true" className="absolute left-1/2 top-1/2 block origin-top">
           <span
+            ref={beadShapeRef}
             className="absolute -left-[6.5px] -top-px block h-4 w-[13px] rounded-full ring-offset-2 ring-offset-white transition-[scale] duration-200 group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-gray-900"
             style={{ background: dark ? BEAD_OFF : BEAD_ON }}
           />
