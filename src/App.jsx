@@ -214,7 +214,11 @@ export default function App() {
                     <div className="row-start-3">
                       <Film sources={film.sources} poster={film.poster} label={film.label} />
                     </div>
-                    <p data-build="box" className="row-start-4 mt-5 text-gray-500 leading-relaxed text-pretty max-w-prose md:text-sm xl:text-base">{film.caption}</p>
+                    <div className="row-start-4 mt-5 space-y-4 text-gray-500 leading-relaxed text-pretty max-w-prose md:text-sm xl:text-base">
+                      {[film.caption].flat().map((paragraph) => (
+                        <p key={paragraph} data-build="box" className="whitespace-pre-wrap">{paragraph}</p>
+                      ))}
+                    </div>
                   </article>
                 ))}
               </div>

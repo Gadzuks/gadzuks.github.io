@@ -7,7 +7,8 @@ import { LOGOS } from "./companyLogos";
 // its group's `films` (or a new group). Each film's optional `title` is its
 // own short subtitle under the group heading; leave it out for a film that
 // is alone in its group, so it doesn't repeat the heading. `href` is
-// optional: set it to link the film's title to a case study page.
+// optional: set it to link the film's title to a case study page. `caption`
+// is a string, or an array of strings for a caption of several paragraphs.
 
 const film = (name) => ({
   sources: [
@@ -25,8 +26,10 @@ export const FILM_GROUPS = [
         company: "Hightouch",
         logo: LOGOS.hightouch,
         title: "Showing the Agent's Assumptions",
-        caption:
-          "Even a simple question about the business, like \"what was our profit last quarter?\", depends on assumptions someone has to define, such as which revenue counts, which costs come out and what \"last quarter\" means. The agent made those calls without saying so, so marketers couldn't trust its answers and took them to data experts instead. I made the assumptions part of the answer. Each one shows which definitions the agent assumed and the SQL behind them, approvers confirm or correct those definitions, and once a definition is verified the agent uses it from then on.",
+        caption: [
+          "Even a simple question about business data, 'what was our profit last quarter?', depends on assumptions like which revenue counts, which costs come out, and what 'last quarter' means.  When asking an agent, they latently make those calls.  Even when getting a plausible sounding answer, a good amount of the time marketers would only feel confident if they asked a data specialist how to accurately answer a question.  Our solution was to show which assumptions the agent is using and the SQL behind them.",
+          "I designed the chat experience of surfacing these assumptions, and a review interface for data specialists to approve or correct them into a definition.  Once a definition is verified, the agent uses it from then on in future sessions.",
+        ],
         label:
           "Screen recording of the Hightouch agent answering a question about loyalty members. Hovering its citations shows the definitions it used, with Loyalty member marked Assumed. Opening Loyalty member shows its proposed SQL, and a message confirms it is waiting for review by approvers.",
         ...film("definitions-agent-story"),
