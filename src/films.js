@@ -40,7 +40,7 @@ export const FILM_GROUPS = [
         logo: LOGOS.hightouch,
         title: "Verifying Definitions",
         caption:
-          "I designed the review queue where a data specialist checks the business definition and SQL behind each assumption, then approves or corrects it.  Once a definition is verified, the agent uses it from then on in future sessions.",
+          "The review queue where a data specialist checks the business definition and SQL for each assumption, then approves or corrects it into a definition.  The agent uses it from then on in future chat sessions.",
         label:
           "Screen recording of the Hightouch Definitions list filtered to Needs review. An approver opens the assumed definition Lapsed shopper, reviews its SQL and the session that used it, and verifies it. A later question to the agent then cites Lapsed shopper as Verified.",
         ...film("approvers-agent-story"),
