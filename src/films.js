@@ -28,7 +28,7 @@ export const FILM_GROUPS = [
     logo: LOGOS.hightouch,
     heading: "Making Agent Answers Trustworthy",
     intro:
-      "Even a simple question about business data, 'what was our profit last quarter?', depends on assumptions like which revenue counts, which costs come out, and what 'last quarter' means.  When asking an agent, they latently make those calls.  Even when getting a plausible sounding answer, a good amount of the time marketers would only feel confident if they asked a data specialist how to accurately answer a question.  Our solution was to show which assumptions the agent is using and the SQL behind them, and let data specialists verify them.",
+      "Even a simple question about business data, 'what was our profit last quarter?', depends on assumptions like which revenue counts, which costs come out, and what 'last quarter' means.  When asking an agent, they latently make those calls.  Even when getting a plausible sounding answer, a good amount of the time marketers would only feel confident if they asked a data specialist how to accurately answer a question.  I designed a solution to show which assumptions the agent is using and the SQL behind them, and let data specialists verify them.",
     films: [
       {
         title: "Surfacing Assumptions in Chat",
