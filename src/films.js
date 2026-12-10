@@ -30,7 +30,7 @@ export const FILM_GROUPS = [
         logo: LOGOS.hightouch,
         title: "Surfacing Assumptions in Chat",
         caption:
-          "I designed how the agent surfaces its assumptions in chat.  When a marketer asks a question, the answer shows which definitions the agent assumed and the SQL behind them, and each new assumption is sent to a review queue.",
+          "I designed how the agent surfaces its assumptions in chat.  When a marketer asks a question, the answer shows which definitions the agent assumed and the SQL behind them.  Each new assumption is sent to a review queue.",
         label:
           "Screen recording of the Hightouch agent answering a question about loyalty members. Hovering its citations shows the definitions it used, with Loyalty member marked Assumed. Opening Loyalty member shows its proposed SQL, and a message confirms it is waiting for review by approvers.",
         ...film("definitions-agent-story"),
