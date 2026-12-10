@@ -11,7 +11,7 @@ import CursorSwarm from "./CursorSwarm";
 import CompanyLogo from "./CompanyLogo";
 import { LOGOS } from "./companyLogos";
 import Film from "./Film";
-import HangingLamp from "./HangingLamp";
+import PullChain from "./PullChain";
 import { FILM_GROUPS } from "./films";
 
 import ALL_PHOTOS from "./photoManifest.json";
@@ -103,7 +103,7 @@ export default function App() {
       speedNorm: [300, 100, 1000, 50],
       shadeStrength: [0.5, 0, 10, 0.5],
     },
-    lamp: {
+    chain: {
       threshold: [28, 10, 60, 1],
       maxStretch: [70, 30, 140, 1],
       stiffness: [520, 100, 1000, 10],
@@ -119,7 +119,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white text-gray-900 antialiased overflow-x-hidden">
-      <HangingLamp {...dials.lamp} />
+      <PullChain {...dials.chain} />
 
       <section className="min-h-screen relative">
         {/* Collage container */}
