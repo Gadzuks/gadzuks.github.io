@@ -28,7 +28,7 @@ export default function PullChain({
   swayKick = 260,
 }) {
   const reduceMotion = useReducedMotion();
-  const { theme, toggle } = useTheme({ animate: !reduceMotion });
+  const { theme, toggle } = useTheme();
   const dark = theme === "dark";
 
   const anchorRef = useRef(null);
@@ -40,6 +40,7 @@ export default function PullChain({
   const toggleRef = useRef(toggle);
   toggleRef.current = toggle;
 
+  const lastPress = useRef(-Infinity);
   const sim = useRef(null);
   if (!sim.current) {
     sim.current = {
@@ -225,7 +226,7 @@ export default function PullChain({
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   }
 
-  // Click or keyboard: a quick tug that feeds a little chain out, plus a sway
+  // Keyboard: a quick simulated tug that feeds a little chain out and switches
   function tug() {
     toggleRef.current();
     if (reduceMotion) return;
@@ -233,7 +234,15 @@ export default function PullChain({
     kick((Math.random() < 0.5 ? -1 : 1) * params.current.swayKick * 0.6);
   }
 
+  // A plain click or tap only jiggles the chain; switching takes a real pull
+  function nudge() {
+    if (reduceMotion) return;
+    sim.current.extraV = 140;
+    kick((Math.random() < 0.5 ? -1 : 1) * params.current.swayKick * 0.45);
+  }
+
   function onPointerDown(e) {
+    lastPress.current = performance.now();
     if (e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     measureWall();
@@ -288,7 +297,7 @@ export default function PullChain({
     d.lx = d.tx = x;
     d.ly = d.ty = y;
 
-    if (!d.toggled && s.extra >= p.threshold && y > dist * 0.5) {
+    if (!d.toggled && y - s.length >= p.threshold) {
       d.toggled = true;
       toggleRef.current();
     }
@@ -296,16 +305,17 @@ export default function PullChain({
   }
 
   function onPointerUp() {
+    lastPress.current = performance.now();
     const s = sim.current;
     const d = s.drag;
     s.drag = null;
     if (!d) return;
     if (reduceMotion) {
-      if (!d.moved || d.dy >= params.current.threshold) toggleRef.current();
+      if (d.dy >= params.current.threshold) toggleRef.current();
       return;
     }
     if (!d.moved && !d.toggled) {
-      tug();
+      nudge();
       return;
     }
     const recent = performance.now() - d.t < 80;
@@ -314,6 +324,7 @@ export default function PullChain({
   }
 
   function onPointerCancel() {
+    lastPress.current = performance.now();
     if (!sim.current.drag) return;
     sim.current.drag = null;
     wake();
@@ -324,9 +335,11 @@ export default function PullChain({
     kick((Math.random() < 0.5 ? -1 : 1) * 70);
   }
 
-  // Pointer input is handled above; this catches Enter / Space (detail 0)
-  function onClick(e) {
-    if (e.detail !== 0) return;
+  // Real presses are handled by the pointer events above, and the browser's
+  // click that follows them is ignored. A click without one comes from the
+  // keyboard (Enter / Space) or assistive tech, which can't drag.
+  function onClick() {
+    if (performance.now() - lastPress.current < 1000) return;
     tug();
   }
 
@@ -342,6 +355,8 @@ export default function PullChain({
         type="button"
         aria-label="Dark mode"
         aria-pressed={dark}
+        aria-describedby="pull-chain-hint"
+        title="Pull down to toggle dark mode"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -357,6 +372,9 @@ export default function PullChain({
           />
         </span>
       </button>
+      <span id="pull-chain-hint" className="sr-only">
+        Hold the bead and pull down to switch, or press Enter.
+      </span>
     </div>
   );
 }

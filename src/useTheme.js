@@ -1,66 +1,45 @@
 import { useCallback, useEffect, useState } from "react";
 
-const STORAGE_KEY = "theme";
 const media = () => window.matchMedia("(prefers-color-scheme: dark)");
 
-function storedTheme() {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY);
-    return value === "dark" || value === "light" ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-function applyTheme(theme, animate) {
+// Switch like a light: every color changes in the same frame. Elements with
+// their own color transitions (links, hover states) would otherwise fade, so
+// transitions are off for the one style recalc that applies the new theme.
+function applyTheme(theme) {
   const root = document.documentElement;
-  if (animate) {
-    root.classList.add("theme-switching");
-    clearTimeout(applyTheme.timer);
-    applyTheme.timer = setTimeout(() => root.classList.remove("theme-switching"), 450);
-  }
+  root.classList.add("theme-switching");
   root.classList.toggle("dark", theme === "dark");
+  void getComputedStyle(document.body).color;
+  setTimeout(() => root.classList.remove("theme-switching"), 0);
 }
 
 export function isDarkTheme() {
   return document.documentElement.classList.contains("dark");
 }
 
-// The initial class is set by the inline script in index.html before first
-// paint. An explicit choice is remembered; otherwise the system setting wins
-// and is followed live.
-export default function useTheme({ animate = true } = {}) {
+// The theme always starts from the system setting (applied before first paint
+// by the inline script in index.html) and is never saved: a pull only lasts
+// for this page view. A later system change wins, like any newer choice.
+export default function useTheme() {
   const [theme, setThemeState] = useState(() => (isDarkTheme() ? "dark" : "light"));
 
   useEffect(() => {
     const mq = media();
     const onChange = (e) => {
-      if (storedTheme()) return;
       const next = e.matches ? "dark" : "light";
-      applyTheme(next, animate);
+      applyTheme(next);
       setThemeState(next);
     };
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
-  }, [animate]);
+  }, []);
 
-  const setTheme = useCallback(
-    (next) => {
-      applyTheme(next, animate);
-      setThemeState(next);
-      try {
-        localStorage.setItem(STORAGE_KEY, next);
-      } catch {
-        // Storage can be unavailable (private mode); the toggle still works.
-      }
-    },
-    [animate]
-  );
+  const setTheme = useCallback((next) => {
+    applyTheme(next);
+    setThemeState(next);
+  }, []);
 
-  const toggle = useCallback(
-    () => setTheme(isDarkTheme() ? "light" : "dark"),
-    [setTheme]
-  );
+  const toggle = useCallback(() => setTheme(isDarkTheme() ? "light" : "dark"), [setTheme]);
 
   return { theme, setTheme, toggle };
 }

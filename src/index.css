@@ -27,10 +27,10 @@ html {
 }
 
 .theme-switching,
-.theme-switching * {
-  transition-property: background-color, border-color, color, fill, stroke, outline-color, text-decoration-color !important;
-  transition-duration: 400ms !important;
-  transition-timing-function: ease !important;
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }
 
 @keyframes cloud-drift {
