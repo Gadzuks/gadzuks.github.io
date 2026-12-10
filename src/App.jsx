@@ -188,6 +188,10 @@ export default function App() {
         <div className="space-y-20 md:space-y-24">
           {FILM_GROUPS.map((group) => (
             <div key={group.heading}>
+              <p data-build="stamp" className="text-sm text-gray-400 mb-3 w-fit">
+                <CompanyLogo logo={group.logo} />
+                {group.company}
+              </p>
               <h3 data-build="type" className={`text-[22px] md:text-2xl lg:text-[28px] leading-tight font-bold text-balance ${group.intro ? "mb-3" : "mb-6 md:mb-8"}`}>
                 {group.heading}
               </h3>
@@ -199,18 +203,14 @@ export default function App() {
                 </div>
               )}
 
-              {/* Each card spans four rows of the grid (label, title, film,
-                  caption) as a subgrid, so cards side by side line up their
-                  films and captions even when one title wraps to more lines */}
+              {/* Each card spans three rows of the grid (title, film, caption)
+                  as a subgrid, so cards side by side line up their films and
+                  captions even when one title wraps to more lines */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 lg:gap-x-12 -mb-16">
                 {group.films.map((film) => (
-                  <article key={film.poster} className="min-w-0 grid grid-rows-subgrid row-span-4 content-start pb-16">
-                    <p data-build="stamp" className="row-start-1 text-sm text-gray-400 mb-3 w-fit">
-                      <CompanyLogo logo={film.logo} />
-                      {film.company}
-                    </p>
+                  <article key={film.poster} className="min-w-0 grid grid-rows-subgrid row-span-3 content-start pb-16">
                     {film.title && (
-                      <h4 data-build="type" className="row-start-2 text-lg lg:text-xl font-semibold mb-4 text-balance">
+                      <h4 data-build="type" className="row-start-1 text-lg lg:text-xl font-semibold mb-4 text-balance">
                         {film.href ? (
                           <a href={film.href} className="hover:text-gray-500 transition-colors">{film.title}</a>
                         ) : (
@@ -218,10 +218,10 @@ export default function App() {
                         )}
                       </h4>
                     )}
-                    <div className="row-start-3">
+                    <div className="row-start-2">
                       <Film sources={film.sources} poster={film.poster} title={film.title ?? group.heading} label={film.label} />
                     </div>
-                    <div className="row-start-4 mt-5 space-y-4 text-gray-500 leading-relaxed text-pretty max-w-prose md:text-sm xl:text-base">
+                    <div className="row-start-3 mt-5 space-y-4 text-gray-500 leading-relaxed text-pretty max-w-prose md:text-sm xl:text-base">
                       {[film.caption].flat().map((paragraph) => (
                         <p key={paragraph} data-build="box" className="whitespace-pre-wrap">{paragraph}</p>
                       ))}
