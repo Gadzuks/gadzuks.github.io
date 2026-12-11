@@ -9,6 +9,13 @@ export const DEFAULT_LENS = "default";
 
 export const LENSES = [
   { id: DEFAULT_LENS, label: "Default" },
+  {
+    id: "rts",
+    label: "RTS",
+    hint: "They Are Billions",
+    load: () => import("./rts/RtsLayer"),
+    fonts: "family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600",
+  },
 ];
 
 export function findLens(id) {
