@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;500;600&display=block" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      html, body { width: 1200px; height: 630px; background: #fff; overflow: hidden; }
+      body {
+        position: relative;
+        font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+        color: #111827;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .copy {
+        position: absolute;
+        left: 80px;
+        top: 72px;
+        bottom: 128px;
+        width: 560px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .name {
+        position: relative;
+        display: inline-block;
+        align-self: flex-start;
+        font-family: "Caveat", cursive;
+        font-weight: 700;
+        font-size: 116px;
+        line-height: 1;
+        white-space: nowrap;
+        letter-spacing: -0.01em;
+        color: #111827;
+      }
+      .name canvas {
+        position: absolute;
+        left: 0;
+        bottom: -30px;
+        width: 100%;
+        height: 22px;
+      }
+      .bio {
+        margin-top: 56px;
+        max-width: 560px;
+        font-size: 38px;
+        line-height: 1.35;
+        font-weight: 400;
+        letter-spacing: -0.012em;
+        color: #4b5563;
+      }
+      .bio strong { font-weight: 600; color: #111827; }
+      .url {
+        position: absolute;
+        left: 80px;
+        bottom: 72px;
+        font-size: 26px;
+        font-weight: 500;
+        letter-spacing: -0.005em;
+        color: #9ca3af;
+      }
+
+      .stack { position: absolute; inset: 0; }
+      .photo {
+        position: absolute;
+        translate: -50% -50%;
+        border-radius: 18px;
+        overflow: hidden;
+        background: #f3f4f6;
+        box-shadow:
+          0 1px 2px rgb(17 24 39 / 0.06),
+          0 8px 16px -4px rgb(17 24 39 / 0.10),
+          0 24px 48px -12px rgb(17 24 39 / 0.22);
+      }
+      .photo::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: inset 0 0 0 1px rgb(17 24 39 / 0.08);
+      }
+      .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    </style>
+  </head>
+  <body>
+    <div class="copy">
+      <div class="name">Joe DeMaria<canvas id="underline"></canvas></div>
+      <p class="bio">Product Designer transforming marketing at <strong>Hightouch</strong>.</p>
+    </div>
+    <div class="url">joedemaria.com</div>
+
+    <div class="stack">
+      <div class="photo" style="left: 786px; top: 292px; width: 204px; aspect-ratio: 2 / 3; rotate: -12deg">
+        <img src="../../public/pictures/optimized/groom-portrait-navy-suit-wedding-day-680w.webp" alt="" />
+      </div>
+      <div class="photo" style="left: 905px; top: 225px; width: 210px; aspect-ratio: 3 / 4; rotate: -1deg">
+        <img src="../../public/pictures/optimized/thumbs-up-over-lunch-680w.webp" alt="" />
+      </div>
+      <div class="photo" style="left: 1010px; top: 300px; width: 214px; aspect-ratio: 3 / 4; rotate: 11deg">
+        <img src="../../public/pictures/optimized/crabbing-on-the-beach-double-catch-680w.webp" alt="" />
+      </div>
+      <div class="photo" style="left: 870px; top: 392px; width: 232px; aspect-ratio: 3 / 4; rotate: 4deg">
+        <img src="../../public/pictures/optimized/joe-holding-chewy-at-home-680w.webp" alt="" />
+      </div>
+    </div>
+
+    <script>
+      // Same dotted wave as WavyUnderline.jsx, scaled to the larger name.
+      function drawUnderline() {
+        const dotSize = 12, dotGap = 6.5, amplitude = 4.5, frequency = 0.032, taper = 0.3;
+        const canvas = document.getElementById("underline");
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.offsetWidth, h = canvas.offsetHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(dpr, dpr);
+        ctx.fillStyle = "rgb(17,24,39)";
+        const radius = dotSize * 0.4;
+        for (let x = radius; x < w + radius; x += dotSize + dotGap) {
+          const r = radius * (1 - Math.min(1, x / w) * taper);
+          ctx.beginPath();
+          ctx.arc(x, h / 2 + Math.sin(x * frequency) * amplitude, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      window.ready = document.fonts.ready.then(drawUnderline);
+    </script>
+  </body>
+</html>
