@@ -111,7 +111,7 @@ export default function WorkDialog({ work, opener, onClose }) {
           </div>
 
           {intro && (
-            <div className="mt-3 max-w-[72ch] space-y-4 text-gray-500 leading-relaxed text-pretty text-base">
+            <div className="mt-3 space-y-4 text-gray-500 leading-relaxed text-base">
               {[intro].flat().map((paragraph) => (
                 <p key={paragraph} className="whitespace-pre-wrap">{paragraph}</p>
               ))}
