@@ -321,8 +321,12 @@ function hoverPlay(dur, path) {
     after(job, cu) {
       fire(job.targets[0], "pointermove", cu.x, cu.y);
     },
+    // :hover follows only the visitor's real pointer. If it's on the target,
+    // a synthetic leave would end their hover too (Motion and React each track
+    // one hover per element), so leave the hover to them to end for real.
     end(job, cu) {
       const [target] = job.targets;
+      if (target.matches(":hover")) return;
       fire(target, "pointerleave", cu.x, cu.y);
       fire(target, "mouseout", cu.x, cu.y);
     },
