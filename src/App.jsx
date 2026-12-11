@@ -12,9 +12,6 @@ import CompanyLogo from "./CompanyLogo";
 import RecentWork from "./RecentWork";
 import { LOGOS } from "./companyLogos";
 import PullChain from "./PullChain";
-import LensSwitcher from "./lenses/LensSwitcher";
-import LensLayer from "./lenses/LensLayer";
-import useLens from "./lenses/useLens";
 
 import ALL_PHOTOS from "./photoManifest.json";
 
@@ -59,7 +56,6 @@ export default function App() {
   const [activeCrab, setActiveCrab] = useState(null);
   const zCounter = useRef(20);
   const experienceListRef = useRef(null);
-  const { lens, setLens } = useLens();
   const photos = useMemo(() => pickRandom3(ALL_PHOTOS), []);
   const initial = useMemo(() => randomizePhotos(photos.length), []);
 
@@ -133,10 +129,10 @@ export default function App() {
   }
 
   return (
-    <div data-page className="min-h-screen bg-white text-gray-900 antialiased overflow-x-hidden">
+    <div className="min-h-screen bg-white text-gray-900 antialiased overflow-x-hidden">
       <PullChain {...dials.chain} />
 
-      <section data-section="hero" className="min-h-screen relative">
+      <section className="min-h-screen relative">
         {/* Collage container */}
         <div className="absolute inset-0 z-20 pointer-events-none">
           <div className="relative w-full h-full translate-x-[25%] -translate-y-[15%] md:translate-x-0 md:translate-y-0">
@@ -210,7 +206,7 @@ export default function App() {
       <RecentWork />
 
       {/* Case Studies */}
-      <section data-section="case-studies" className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto py-32">
+      <section className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto py-32">
         <h2 data-build="box" className="text-sm font-semibold tracking-widest text-gray-900 border-b border-gray-900 inline-block pb-1 mb-20">
           CASE STUDIES
         </h2>
@@ -249,7 +245,7 @@ export default function App() {
       </section>
 
       {/* Experience */}
-      <section data-section="experience" className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto py-32">
+      <section className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto py-32">
         <div ref={experienceListRef} className="relative">
           <h2 data-build="box" className="text-sm font-semibold tracking-widest text-gray-900 border-b border-gray-900 inline-block pb-1 mb-4">
             EXPERIENCE
@@ -398,7 +394,7 @@ export default function App() {
       </section>
 
       {/* Footer */}
-      <footer data-section="footer" className="border-t border-gray-200 px-6 md:px-16 lg:px-24 max-w-6xl mx-auto py-20">
+      <footer className="border-t border-gray-200 px-6 md:px-16 lg:px-24 max-w-6xl mx-auto py-20">
         <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-8">
           <div>
             <p data-build="stamp" className="text-sm font-semibold tracking-widest text-gray-400 mb-2 w-fit">I'M AVAILABLE</p>
@@ -426,9 +422,6 @@ export default function App() {
 
       {/* Cursors build each `data-build` element as it scrolls into view */}
       <CursorSwarm {...dials.swarm} />
-
-      <LensLayer lens={lens} />
-      <LensSwitcher lens={lens} onChange={setLens} />
     </div>
   );
 }
