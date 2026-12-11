@@ -22,6 +22,7 @@ Personal portfolio site for Joe DeMaria.
 - `public/` — static assets served at root (images)
 - `public/pictures/` — images (headshots, project mockups, favicon, video posters)
 - `public/videos/` — product films (webm + mp4 of each), listed per project in `src/recentWork.js`, shown as rows by `src/RecentWork.jsx` that open `src/WorkDialog.jsx`, and played by `src/Film.jsx`
+- `src/lenses/` — the lens switcher (bottom-right pill) and one lazily loaded folder per lens (`rts/`, `lego/`, `boardgame/`, `music/`), each a layer component plus CSS scoped under `html[data-lens="<id>"]`. Lenses are listed in `src/lenses/registry.js`; delete a folder and its entry to remove one. The default page loads no lens code.
 
 ## Conventions
 
