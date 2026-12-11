@@ -288,10 +288,12 @@ const MODES = {
 
 // Synthetic hover, so the cursors can set off the page's own hover effects.
 // React's onMouseEnter listens for mouseover/mouseout; Motion's hover and
-// plain listeners use the pointer events.
+// plain listeners use the pointer events. Pointer events stay on their target:
+// Motion's drag follows every pointermove that reaches window, so one bubbling
+// up from here would drag a photo someone is holding over to this cursor.
 function fire(target, type, x, y) {
   const init = {
-    bubbles: !/enter|leave/.test(type),
+    bubbles: !type.startsWith("pointer") && !/enter|leave/.test(type),
     clientX: x,
     clientY: y,
     pointerType: "mouse",
@@ -319,8 +321,12 @@ function hoverPlay(dur, path) {
     after(job, cu) {
       fire(job.targets[0], "pointermove", cu.x, cu.y);
     },
+    // :hover follows only the visitor's real pointer. If it's on the target,
+    // a synthetic leave would end their hover too (Motion and React each track
+    // one hover per element), so leave the hover to them to end for real.
     end(job, cu) {
       const [target] = job.targets;
+      if (target.matches(":hover")) return;
       fire(target, "pointerleave", cu.x, cu.y);
       fire(target, "mouseout", cu.x, cu.y);
     },
@@ -566,6 +572,19 @@ export default function CursorSwarm({
           const job = cu.job;
           const def = MODES[job.mode];
           const r = job.el.getBoundingClientRect();
+          // Someone grabbed this photo mid-carry or mid-wiggle: let go of it
+          // where it is (DraggablePhoto takes over its transform) and move on
+          if (
+            "held" in job.el.dataset &&
+            job.phase !== "done" &&
+            (job.mode === "carry" || job.play === PLAYS.nudge)
+          ) {
+            job.phase = "done";
+            job.finished = true;
+            job.t0 = now;
+            job.ox = cu.x - r.left;
+            job.oy = cu.y - r.top;
+          }
           if (job.phase === "go") {
             const a = def.anchor(job, r);
             tx = a.x;
