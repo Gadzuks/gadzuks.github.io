@@ -21,6 +21,12 @@ export const LENSES = [
     label: "LEGO",
     load: () => import("./lego/LegoLayer"),
   },
+  {
+    id: "boardgame",
+    label: "Board game",
+    load: () => import("./boardgame/BoardLayer"),
+    fonts: "family=Bitter:wght@400;600;700",
+  },
 ];
 
 export function findLens(id) {
