@@ -16,6 +16,11 @@ export const LENSES = [
     load: () => import("./rts/RtsLayer"),
     fonts: "family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600",
   },
+  {
+    id: "lego",
+    label: "LEGO",
+    load: () => import("./lego/LegoLayer"),
+  },
 ];
 
 export function findLens(id) {
