@@ -27,6 +27,12 @@ export const LENSES = [
     load: () => import("./boardgame/BoardLayer"),
     fonts: "family=Bitter:wght@400;600;700",
   },
+  {
+    id: "music",
+    label: "Music notation",
+    load: () => import("./music/MusicLayer"),
+    fonts: "family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Noto+Music",
+  },
 ];
 
 export function findLens(id) {

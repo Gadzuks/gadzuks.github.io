@@ -1,0 +1,241 @@
+/* Music notation lens: engraved sheet music. Warm paper (dark manuscript in
+   dark mode), engraving serif type, five-line staves with clefs and bar
+   lines in place of dividers, tempo-style dates and measure numbers. */
+
+html:not(.dark)[data-lens="music"] {
+  --color-white: #faf7f0;
+  --color-black: #15120d;
+  --color-gray-50: #f4efe3;
+  --color-gray-100: #ece5d6;
+  --color-gray-200: #d9cfbb;
+  --color-gray-300: #c3b79f;
+  --color-gray-400: #756b5b;
+  --color-gray-500: #5e5547;
+  --color-gray-600: #50483c;
+  --color-gray-700: #40392f;
+  --color-gray-800: #322c24;
+  --color-gray-900: #26211b;
+  --color-gray-950: #15120d;
+  --mu-ink: rgb(38 33 27 / 0.62);
+  --mu-accent: #8a2c26;
+  --mu-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+html.dark[data-lens="music"] {
+  --color-white: #17140f;
+  --color-black: #f5eedc;
+  --color-gray-50: #1d1a14;
+  --color-gray-100: #26221b;
+  --color-gray-200: #3d382d;
+  --color-gray-300: #4d473a;
+  --color-gray-400: #9b917b;
+  --color-gray-500: #b2a891;
+  --color-gray-600: #c2b9a2;
+  --color-gray-700: #d3cab3;
+  --color-gray-800: #ddd5bf;
+  --color-gray-900: #e9e1cd;
+  --color-gray-950: #f3ecda;
+  --mu-ink: rgb(233 225 205 / 0.42);
+  --mu-accent: #d98b6a;
+  --mu-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+html[data-lens="music"] [data-page] {
+  counter-reset: measure -3;
+  background-image: var(--mu-grain);
+  font-family: "EB Garamond", Garamond, "Iowan Old Style", Georgia, serif;
+  font-size: 1.0625rem;
+}
+
+html[data-lens="music"] .work-dialog {
+  font-family: "EB Garamond", Garamond, "Iowan Old Style", Georgia, serif;
+  background-image: var(--mu-grain);
+}
+
+html[data-lens="music"] :where(h1 a, footer h2[data-build="write"]) {
+  font-family: "EB Garamond", Garamond, Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+html[data-lens="music"] h3 {
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/* Section titles: a clef, then the title spaced like an engraved heading */
+html[data-lens="music"] :where(section h2[data-build="box"], footer p[data-build="stamp"]) {
+  border: 0;
+  padding-bottom: 0;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+}
+
+html[data-lens="music"] section h2[data-build="box"]::before {
+  content: "\1D11E";
+  margin-right: 0.45em;
+  font-family: "Noto Music", serif;
+  font-size: 1.9em;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 0;
+  vertical-align: -0.3em;
+  color: var(--mu-accent);
+}
+
+/* Staves replace the dividers: five lines on a 6px pitch with bar lines,
+   a measure number above each, and a final double bar above the footer */
+html[data-lens="music"] .divide-y > * {
+  border-width: 0;
+}
+
+html[data-lens="music"] [data-section="experience"] .divide-y > * {
+  padding-block: 44px 38px;
+}
+
+html[data-lens="music"] :where(.divide-y > :not(:first-child), footer) {
+  position: relative;
+  counter-increment: measure 4;
+}
+
+html[data-lens="music"] :where(.divide-y > :not(:first-child), footer)::before {
+  content: "\1D11E";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  height: 25px;
+  padding-left: 7px;
+  color: var(--mu-ink);
+  font: 400 32px/1px "Noto Music", serif;
+  background:
+    linear-gradient(var(--mu-ink), var(--mu-ink)) left top / 1px 100% no-repeat,
+    linear-gradient(var(--mu-ink), var(--mu-ink)) 50% top / 1px 100% no-repeat,
+    linear-gradient(var(--mu-ink), var(--mu-ink)) right top / 1px 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--mu-ink) 0 1px, transparent 1px 6px) left top / 100% 25px no-repeat;
+  pointer-events: none;
+}
+
+html[data-lens="music"] footer::before {
+  left: 24px;
+  right: 24px;
+  top: -13px;
+  background:
+    linear-gradient(var(--mu-ink), var(--mu-ink)) left top / 1px 100% no-repeat,
+    linear-gradient(var(--mu-ink), var(--mu-ink)) calc(100% - 6px) top / 1px 100% no-repeat,
+    linear-gradient(var(--mu-ink), var(--mu-ink)) right top / 3.5px 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--mu-ink) 0 1px, transparent 1px 6px) left top / 100% 25px no-repeat;
+}
+
+@media (min-width: 768px) {
+  html[data-lens="music"] footer::before {
+    left: 64px;
+    right: 64px;
+  }
+}
+
+@media (min-width: 1024px) {
+  html[data-lens="music"] footer::before {
+    left: 96px;
+    right: 96px;
+  }
+}
+
+html[data-lens="music"] footer {
+  border-top: 0;
+}
+
+html[data-lens="music"] :where([data-section="case-studies"] .divide-y > :not(:first-child), [data-section="experience"] .divide-y > :not(:first-child))::after {
+  content: counter(measure);
+  position: absolute;
+  left: 28px;
+  top: -28px;
+  color: var(--color-gray-400);
+  font: italic 500 12px/1 "EB Garamond", Georgia, serif;
+  pointer-events: none;
+}
+
+/* Dates read like tempo markings */
+html[data-lens="music"] [data-section="experience"] .divide-y > div > p[data-build="stamp"] {
+  color: var(--color-gray-700);
+  font-size: 0.95rem;
+  font-style: italic;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html[data-lens="music"] [data-section="experience"] .divide-y > div > p[data-build="stamp"]::before {
+  content: "\2669\2009=\2009";
+  font-family: "Noto Music", "EB Garamond", serif;
+  font-style: normal;
+  font-weight: 400;
+  color: var(--mu-accent);
+}
+
+/* Photos and films as tipped-in plates */
+html[data-lens="music"] :where([data-build="carry"] > div, figure > div) {
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--mu-ink), 0 0 0 5px var(--color-white), 0 0 0 6px var(--mu-ink), 0 18px 28px -16px rgb(40 30 15 / 0.45);
+  outline: 0;
+}
+
+html[data-lens="music"] [data-build="carry"] img {
+  filter: sepia(0.18) saturate(0.92);
+}
+
+html.dark[data-lens="music"] [data-build="carry"] img {
+  filter: sepia(0.18) saturate(0.92) brightness(0.88);
+}
+
+html[data-lens="music"] a[data-play="swirl"] {
+  border: 3px double var(--color-gray-900);
+  font-family: "EB Garamond", Garamond, Georgia, serif;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+}
+
+html[data-lens="music"] ::selection {
+  background: color-mix(in srgb, var(--mu-accent) 25%, transparent);
+}
+
+/* Notes that rise from the pointer */
+.mu-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mu-glyph {
+  position: absolute;
+  margin: -14px 0 0 -6px;
+  color: var(--mu-accent);
+  font: 400 22px/1 "Noto Music", "EB Garamond", serif;
+  opacity: 0;
+  animation: mu-rise 1.3s cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
+}
+
+.mu-glyph:nth-child(even) {
+  color: var(--color-gray-700);
+}
+
+@keyframes mu-rise {
+  0% { opacity: 0; translate: 0 6px; scale: 0.7; }
+  15% { opacity: 0.95; scale: 1; }
+  100% { opacity: 0; translate: var(--dx) -52px; rotate: var(--rot); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mu-glyph {
+    animation: mu-fade 0.7s ease-out forwards;
+  }
+}
+
+@keyframes mu-fade {
+  0% { opacity: 0; }
+  20% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
