@@ -4,9 +4,9 @@ import WorkDialog from "./WorkDialog";
 import { RECENT_WORK } from "./recentWork";
 
 /**
- * The Recent Work section: one compact row per project, each a button that
- * opens its videos in a dialog. The row peeks at the films with their poster
- * thumbnails, fanned like the hero photos, so it reads as "videos inside".
+ * The Recent Work section: one compact row per project, each opening its
+ * videos in a dialog. Small frames of the films under each intro show there
+ * are videos inside.
  */
 export default function RecentWork() {
   const [openWork, setOpenWork] = useState(null);
@@ -37,23 +37,27 @@ export default function RecentWork() {
   );
 }
 
+// The whole row opens the dialog. The one real control is the button in the
+// heading (so the heading stays a heading and the button is named by the
+// title); its ::after stretches over the row, making everything clickable
+// without nesting interactive elements.
 function WorkRow({ work, onOpen }) {
   const count = work.videos.length;
   return (
-    <div>
+    <div className="group relative">
       <p data-build="stamp" className="text-sm text-gray-400 mb-3 w-fit">
         <CompanyLogo logo={work.logo} />
         {work.company}
       </p>
-      <h3 data-build="type" className={`text-[22px] md:text-2xl lg:text-[28px] leading-tight font-bold text-balance ${work.intro ? "mb-3" : ""}`}>
+      <h3 data-build="type" className="text-[22px] md:text-2xl lg:text-[28px] leading-tight font-bold text-balance mb-3">
         <button
           type="button"
           onClick={onOpen}
           aria-haspopup="dialog"
-          className="group inline-flex flex-wrap items-center gap-x-5 gap-y-3 text-left cursor-pointer rounded-md outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-4 focus-visible:ring-offset-white"
+          className="text-left cursor-pointer outline-none transition-colors duration-200 group-hover:text-gray-500 after:absolute after:z-10 after:-inset-3 md:after:-inset-4 after:rounded-2xl after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-gray-900"
         >
-          <span className="transition-colors duration-200 group-hover:text-gray-500">{work.title}</span>
-          <VideoPeek videos={work.videos} label={`${count} video${count === 1 ? "" : "s"}`} />
+          {work.title}
+          <span className="sr-only">{`, watch ${count} video${count === 1 ? "" : "s"}`}</span>
         </button>
       </h3>
       {work.intro && (
@@ -63,43 +67,30 @@ function WorkRow({ work, onOpen }) {
           ))}
         </div>
       )}
+      <VideoThumbs videos={work.videos} />
     </div>
   );
 }
 
-// Up to three poster thumbnails, overlapped and tilted, that fan out on hover,
-// with a small play badge and the video count
-function VideoPeek({ videos, label }) {
-  const thumbs = videos.slice(0, 3);
-  const tilt = [-6, 5, -2];
+// The project's films as small frames under the intro, each with a play
+// badge. Decorative: the heading's button carries the name.
+function VideoThumbs({ videos }) {
   return (
-    <span data-build="stamp" className="inline-flex items-center gap-2.5 align-middle text-sm font-normal leading-none text-gray-400 transition-colors duration-200 group-hover:text-gray-600">
-      <span className="relative block h-9" style={{ width: 52 + (thumbs.length - 1) * 14 }} aria-hidden="true">
-        {thumbs.map((video, i) => (
-          <img
-            key={video.thumb}
-            src={video.thumb}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            className="absolute top-1/2 h-[29px] w-[52px] rounded-[5px] object-cover shadow-sm ring-1 ring-black/15 transition-transform duration-300 ease-out [transform:translateY(-50%)_rotate(var(--tilt))] group-hover:[transform:translate(var(--spread),-50%)_rotate(calc(var(--tilt)*1.6))]"
-            style={{
-              left: i * 14,
-              zIndex: i,
-              "--tilt": `${tilt[i]}deg`,
-              "--spread": `${(i - (thumbs.length - 1) / 2) * 6}px`,
-            }}
-          />
-        ))}
-        <span className="absolute left-1/2 top-1/2 z-10 flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-gray-900 shadow ring-1 ring-black/5 transition-transform duration-300 ease-out group-hover:scale-110">
-          <svg viewBox="0 0 16 16" className="ml-px h-2.5 w-2.5" fill="currentColor">
-            <path d="M4.5 2.9v10.2a.9.9 0 0 0 1.37.77l8.1-5.1a.9.9 0 0 0 0-1.54l-8.1-5.1A.9.9 0 0 0 4.5 2.9Z" />
-          </svg>
+    <div data-build="stamp" aria-hidden="true" className="mt-5 flex w-fit flex-wrap gap-3">
+      {videos.map((video) => (
+        <span
+          key={video.thumb}
+          className="relative block w-28 md:w-32 aspect-video overflow-hidden rounded-lg bg-gray-100 ring-1 ring-black/10 shadow-sm transition-[translate,box-shadow] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:shadow-md"
+        >
+          <img src={video.thumb} alt="" loading="lazy" decoding="async" draggable={false} className="h-full w-full object-cover" />
+          <span className="absolute inset-0 bg-black/[0.04] transition-colors duration-300 group-hover:bg-black/0" />
+          <span className="absolute left-1/2 top-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-gray-900 shadow ring-1 ring-black/5 transition-[scale] duration-300 ease-out group-hover:scale-110">
+            <svg viewBox="0 0 16 16" className="ml-0.5 h-3 w-3" fill="currentColor">
+              <path d="M4.5 2.9v10.2a.9.9 0 0 0 1.37.77l8.1-5.1a.9.9 0 0 0 0-1.54l-8.1-5.1A.9.9 0 0 0 4.5 2.9Z" />
+            </svg>
+          </span>
         </span>
-      </span>
-      <span className="sr-only">, </span>
-      {label}
-    </span>
+      ))}
+    </div>
   );
 }
