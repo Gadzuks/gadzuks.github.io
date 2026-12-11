@@ -61,7 +61,7 @@ function WorkRow({ work, onOpen }) {
         </button>
       </h3>
       {work.intro && (
-        <div className="space-y-4 text-gray-500 leading-relaxed text-pretty md:text-sm xl:text-base">
+        <div className="space-y-4 text-gray-500 leading-relaxed text-pretty text-base">
           {[work.intro].flat().map((paragraph) => (
             <p key={paragraph} data-build="box" className="whitespace-pre-wrap">{paragraph}</p>
           ))}
