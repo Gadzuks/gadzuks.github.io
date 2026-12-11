@@ -4,8 +4,8 @@ import { isDarkTheme } from "./useTheme";
 
 const BORDER = 1;
 const GRAY = "rgb(17,24,39)";
-const GRAY_DARK = "rgb(239,240,243)";
-const PAPER_DARK = "rgb(12,14,20)";
+const GRAY_DARK = "rgb(226,224,218)";
+const PAPER_DARK = "rgb(17,17,16)";
 
 export default function BorderDrawButton({
   href,
