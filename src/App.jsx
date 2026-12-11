@@ -12,6 +12,7 @@ import CompanyLogo from "./CompanyLogo";
 import RecentWork from "./RecentWork";
 import { LOGOS } from "./companyLogos";
 import PullChain from "./PullChain";
+import GameToggle from "./GameToggle";
 
 import ALL_PHOTOS from "./photoManifest.json";
 
@@ -422,6 +423,8 @@ export default function App() {
 
       {/* Cursors build each `data-build` element as it scrolls into view */}
       <CursorSwarm {...dials.swarm} />
+
+      <GameToggle />
     </div>
   );
 }
