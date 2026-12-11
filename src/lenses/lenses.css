@@ -1,0 +1,16 @@
+/* Shared by every lens; inert without a data-lens attribute. */
+
+/* The resume button's water canvas paints a white (or dark) patch behind its
+   label. Blending keeps the bars but lets each lens's surface show through. */
+html:not(.dark)[data-lens] a[data-play="swirl"] canvas {
+  mix-blend-mode: multiply;
+}
+
+html.dark[data-lens] a[data-play="swirl"] canvas {
+  mix-blend-mode: lighten;
+}
+
+/* Room at the bottom so the last content clears the switcher */
+html[data-lens] footer {
+  margin-bottom: 72px;
+}

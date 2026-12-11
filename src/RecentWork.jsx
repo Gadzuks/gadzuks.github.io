@@ -14,7 +14,7 @@ export default function RecentWork() {
   const projects = RECENT_WORK.filter((work) => !work.hidden);
 
   return (
-    <section id="recent-work" aria-labelledby="recent-work-heading" className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto pt-32 scroll-mt-8">
+    <section id="recent-work" data-section="recent-work" aria-labelledby="recent-work-heading" className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto pt-32 scroll-mt-8">
       <h2 id="recent-work-heading" data-build="box" className="text-sm font-semibold tracking-widest text-gray-900 border-b border-gray-900 inline-block pb-1 mb-20">
         RECENT WORK
       </h2>
