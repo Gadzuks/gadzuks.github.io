@@ -21,7 +21,7 @@ Personal portfolio site for Joe DeMaria.
 - `src/` — React components and styles
 - `public/` — static assets served at root (images)
 - `public/pictures/` — images (headshots, project mockups, favicon, video posters)
-- `public/videos/` — product films (webm + mp4 of each), listed in the home page's Recent Work section from `src/films.js` and played by `src/Film.jsx`
+- `public/videos/` — product films (webm + mp4 of each), listed per project in `src/recentWork.js`, shown as rows by `src/RecentWork.jsx` that open `src/WorkDialog.jsx`, and played by `src/Film.jsx`
 
 ## Conventions
 
