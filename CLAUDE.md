@@ -19,6 +19,7 @@ Personal portfolio site for Joe DeMaria.
 ## Project Structure
 
 - `src/` — React components and styles
+- `src/game/` — Colony Defense, a canvas zombie-defense RTS opened from the corner button in `src/GameToggle.jsx` and lazy-loaded so it costs nothing until played: `config.js` (tuning), `layout.js` (battlefield geometry for landscape and portrait), `engine.js` (simulation and commands), `render.js` (procedural Canvas 2D drawing), `audio.js` (synthesized sound), `ColonyGame.jsx` + `game.css` (shell and brass HUD). Add `?colony-debug` to the URL to expose `window.__colony` for testing
 - `public/` — static assets served at root (images)
 - `public/pictures/` — images (headshots, project mockups, favicon, video posters)
 - `public/videos/` — product films (webm + mp4 of each), listed per project in `src/recentWork.js`, shown as rows by `src/RecentWork.jsx` that open `src/WorkDialog.jsx`, and played by `src/Film.jsx`

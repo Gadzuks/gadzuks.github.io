@@ -359,8 +359,8 @@ export function createRenderer() {
       const y = 128 + Math.sin(a) * rr;
       const r = 30 + R() * 40;
       const gr = g.createRadialGradient(x, y, 0, x, y, r);
-      gr.addColorStop(0, "rgba(255,255,255,0.2)");
-      gr.addColorStop(1, "rgba(255,255,255,0)");
+      gr.addColorStop(0, "rgba(150,162,148,0.16)");
+      gr.addColorStop(1, "rgba(150,162,148,0)");
       g.fillStyle = gr;
       g.beginPath();
       g.arc(x, y, r, 0, TAU);
@@ -1087,9 +1087,9 @@ export function createRenderer() {
       fog = Array.from({ length: 16 }, (_, i) => ({
         f: 0.3 + hash(i * 3.3) * 0.85,
         l: L.lMin + hash(i * 7.7) * (L.lMax - L.lMin),
-        size: (180 + hash(i * 1.9) * 240) * U,
+        size: (260 + hash(i * 1.9) * 300) * U,
         speed: (4 + hash(i * 5.1) * 8) * U * (i % 2 ? 1 : -1),
-        a: 0.25 + hash(i * 2.2) * 0.35,
+        a: 0.45 + hash(i * 2.2) * 0.4,
       }));
     }
     if (!fogTex) fogTex = makeFogTex();
