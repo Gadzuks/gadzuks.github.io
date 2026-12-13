@@ -47,6 +47,7 @@ export default function CaseStudyDialog({ study, opener, onClose }) {
   if (!video) return null;
 
   const { dialogTitle, dialogIntro, clips } = video;
+  const isSingleVideo = clips.length === 1;
 
   return (
     <dialog
@@ -101,36 +102,54 @@ export default function CaseStudyDialog({ study, opener, onClose }) {
           </div>
 
           {dialogIntro && (
-            <div className="mt-3 space-y-4 text-gray-500 leading-relaxed text-base">
+            <div className="mt-3 space-y-4 text-gray-500 leading-relaxed text-base max-w-3xl">
               {[dialogIntro].flat().map((paragraph) => (
                 <p key={paragraph} className="whitespace-pre-wrap">{paragraph}</p>
               ))}
             </div>
           )}
 
-          <div className="mt-8 md:mt-10 grid grid-cols-1 md:grid-cols-2 gap-x-10 lg:gap-x-12 -mb-12">
-            {clips.map((clip) => (
-              <article key={clip.poster} className="min-w-0 grid grid-rows-subgrid row-span-3 content-start pb-12">
-                {clip.title && (
-                  <h3 className="row-start-1 text-lg lg:text-xl font-semibold mb-4 text-balance">
-                    {clip.href ? (
-                      <a href={clip.href} className="hover:text-gray-500 transition-colors">{clip.title}</a>
-                    ) : (
-                      clip.title
-                    )}
-                  </h3>
-                )}
-                <div className="row-start-2">
-                  <Film sources={clip.sources} poster={clip.poster} title={clip.title ?? dialogTitle} label={clip.label} />
-                </div>
-                <div className="row-start-3 mt-5 space-y-4 text-gray-500 leading-relaxed text-pretty max-w-prose md:text-sm xl:text-base">
-                  {[clip.caption].flat().map((paragraph) => (
+          {isSingleVideo ? (
+            <div className="mt-8 md:mt-10 max-w-4xl mx-auto">
+              <article className="min-w-0">
+                <Film 
+                  sources={clips[0].sources} 
+                  poster={clips[0].poster} 
+                  title={clips[0].title ?? dialogTitle} 
+                  label={clips[0].label} 
+                />
+                <div className="mt-5 space-y-4 text-gray-500 leading-relaxed text-pretty max-w-prose mx-auto text-center">
+                  {[clips[0].caption].flat().map((paragraph) => (
                     <p key={paragraph} className="whitespace-pre-wrap">{paragraph}</p>
                   ))}
                 </div>
               </article>
-            ))}
-          </div>
+            </div>
+          ) : (
+            <div className="mt-8 md:mt-10 grid grid-cols-1 md:grid-cols-2 gap-x-10 lg:gap-x-12 -mb-12">
+              {clips.map((clip) => (
+                <article key={clip.poster} className="min-w-0 grid grid-rows-subgrid row-span-3 content-start pb-12">
+                  {clip.title && (
+                    <h3 className="row-start-1 text-lg lg:text-xl font-semibold mb-4 text-balance">
+                      {clip.href ? (
+                        <a href={clip.href} className="hover:text-gray-500 transition-colors">{clip.title}</a>
+                      ) : (
+                        clip.title
+                      )}
+                    </h3>
+                  )}
+                  <div className="row-start-2">
+                    <Film sources={clip.sources} poster={clip.poster} title={clip.title ?? dialogTitle} label={clip.label} />
+                  </div>
+                  <div className="row-start-3 mt-5 space-y-4 text-gray-500 leading-relaxed text-pretty max-w-prose md:text-sm xl:text-base">
+                    {[clip.caption].flat().map((paragraph) => (
+                      <p key={paragraph} className="whitespace-pre-wrap">{paragraph}</p>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </dialog>

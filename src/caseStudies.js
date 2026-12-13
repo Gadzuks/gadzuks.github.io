@@ -17,9 +17,13 @@ export const CASE_STUDIES = [
     logo: LOGOS.hightouch,
     title: "Making Agent Answers Trustworthy",
     subtitle: "Surfacing assumptions and verification for AI-generated data answers.",
-    tint: "bg-sky-50",
+    gradient: "from-sky-100 via-sky-50 to-white dark:from-sky-950 dark:via-sky-900/50 dark:to-[#191918]",
+    accentColor: "sky",
+    thumbnails: [
+      `/pictures/definitions-agent-story-poster.png`,
+      `/pictures/approvers-agent-story-poster.png`,
+    ],
     video: {
-      title: "Making Agent Answers Trustworthy",
       dialogTitle: "Making Agent Answers Trustworthy",
       dialogIntro:
         "Even a simple question about business data, 'what was our profit last quarter?', depends on assumptions like which revenue counts, which costs come out, and what 'last quarter' means. When asking an agent, they latently make those calls. I designed a solution to show which assumptions the agent is using and the SQL behind them, and let data specialists verify them.",
@@ -50,9 +54,12 @@ export const CASE_STUDIES = [
     logo: LOGOS.dataRobot,
     title: "Visual Pipeline Orchestration",
     subtitle: "Drag-and-drop builder for ML workflows: add steps, wire them up, run.",
-    tint: "bg-indigo-50",
+    gradient: "from-indigo-100 via-indigo-50 to-white dark:from-indigo-950 dark:via-indigo-900/50 dark:to-[#191918]",
+    accentColor: "indigo",
+    thumbnails: [
+      `/pictures/datarobot-pipeline-poster.png`,
+    ],
     video: {
-      title: "Visual Pipeline Orchestration",
       dialogTitle: "Visual Pipeline Orchestration",
       dialogIntro:
         "Machine learning workflows often involve multiple interconnected steps—data ingestion, feature engineering, model training, and deployment. I designed a visual pipeline builder that lets teams construct and orchestrate these workflows by dragging in steps and wiring them together.",
@@ -74,7 +81,8 @@ export const CASE_STUDIES = [
     logo: LOGOS.newRelic,
     title: "The Evolution of APM Customer Experience",
     subtitle: "Redesigned summary tiles to surface actionable insights for vulnerability management.",
-    tint: "bg-emerald-50",
+    gradient: "from-emerald-100 via-emerald-50 to-white dark:from-emerald-950 dark:via-emerald-900/50 dark:to-[#191918]",
+    accentColor: "emerald",
     href: "https://medium.com/@jdemaria43/creating-signal-amongst-noise-the-evolution-of-apm-customer-experience-4085d42a658",
   },
   {
@@ -84,7 +92,8 @@ export const CASE_STUDIES = [
     logo: LOGOS.socialReport,
     title: "Social Media Management Product Design",
     subtitle: "Designing a comprehensive social media management platform.",
-    tint: "bg-orange-50",
+    gradient: "from-orange-100 via-orange-50 to-white dark:from-orange-950 dark:via-orange-900/50 dark:to-[#191918]",
+    accentColor: "orange",
     href: "https://medium.com/@jdemaria43/social-media-management-product-design-c71e95f82c84",
   },
 ];

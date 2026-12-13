@@ -9,7 +9,6 @@ import Cloud from "./Cloud";
 import WavyUnderline from "./WavyUnderline";
 import CursorSwarm from "./CursorSwarm";
 import CompanyLogo from "./CompanyLogo";
-import RecentWork from "./RecentWork";
 import CaseStudies from "./CaseStudies";
 import { LOGOS } from "./companyLogos";
 import PullChain from "./PullChain";
@@ -203,19 +202,14 @@ export default function App() {
         </div>
       </section>
 
-      {/* Recent Work */}
-      <RecentWork />
-
-      {/* Case Studies */}
+      {/* Work */}
       <CaseStudies />
 
       {/* Experience */}
-      <section className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto py-32">
+      <section id="experience" aria-label="Experience" className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto py-32">
+        <h2 className="sr-only">Experience</h2>
         <div ref={experienceListRef} className="relative">
-          <h2 data-build="box" className="text-sm font-semibold tracking-widest text-gray-900 border-b border-gray-900 inline-block pb-1 mb-4">
-            EXPERIENCE
-          </h2>
-          <p data-build="type" className="text-gray-500 mb-4">Over a decade thinking about people and how I can make their life 1% better using technology.</p>
+          <p data-build="type" className="text-gray-500 mb-6">Over a decade thinking about people and how I can make their life 1% better using technology.</p>
 
           <div data-build="hop" className="relative h-8 mb-1">
             <ScrollCrab
