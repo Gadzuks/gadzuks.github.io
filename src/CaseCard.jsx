@@ -38,7 +38,7 @@ function ArrowIcon({ className = "" }) {
 
 function VideoBadge({ duration, isPlaying }) {
   return (
-    <div className="absolute bottom-3 left-3 z-10 flex items-center gap-1.5 px-2 py-1 rounded-full bg-black/40 backdrop-blur-md text-white text-xs font-medium shadow-sm">
+    <div className="absolute bottom-3 left-3 z-10 flex items-center gap-1.5 px-2 py-1 rounded-full bg-black/50 backdrop-blur-md text-white text-xs font-medium">
       {isPlaying ? (
         <PauseIcon className="w-3 h-3" />
       ) : (
@@ -54,6 +54,7 @@ function VideoClip({
   videoSrc, 
   webmSrc,
   duration,
+  startTime = 0,
   isHovered, 
   isFocused,
   className = "" 
@@ -77,14 +78,17 @@ function VideoClip({
       : (isHovered || isFocused) && !reducedMotion;
 
     if (shouldPlay) {
+      if (startTime > 0 && video.currentTime < startTime) {
+        video.currentTime = startTime;
+      }
       video.play().catch(() => {});
       setIsPlaying(true);
     } else {
       video.pause();
-      video.currentTime = 0;
+      video.currentTime = startTime;
       setIsPlaying(false);
     }
-  }, [isHovered, isFocused, isTouchDevice, isInView, reducedMotion]);
+  }, [isHovered, isFocused, isTouchDevice, isInView, reducedMotion, startTime]);
 
   useEffect(() => {
     if (!isTouchDevice) return;
@@ -101,7 +105,7 @@ function VideoClip({
   }, [isTouchDevice]);
 
   return (
-    <div className={`relative aspect-video overflow-hidden ${className}`}>
+    <div className={`relative aspect-video overflow-hidden ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.06] ${className}`}>
       <img
         src={poster}
         alt=""
@@ -129,7 +133,7 @@ function VideoClip({
 
 function StaticClip({ src, className = "" }) {
   return (
-    <div className={`relative aspect-video overflow-hidden ${className}`}>
+    <div className={`relative aspect-video overflow-hidden ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.06] ${className}`}>
       <img
         src={src}
         alt=""
@@ -167,31 +171,31 @@ export function FeaturedCaseCard({ study, index, onOpen }) {
         onMouseLeave={() => setIsHovered(false)}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
-        className={`group relative w-full text-left rounded-3xl overflow-hidden cursor-pointer
-          bg-[#f5f5f4] dark:bg-[#1a1a1a]
-          ring-1 ring-black/[0.04] dark:ring-white/[0.08]
+        className={`case-card group relative w-full text-left rounded-3xl overflow-hidden cursor-pointer
+          bg-[#f7f7f6] dark:bg-[#161616]
+          ring-1 ring-black/[0.05] dark:ring-white/[0.07]
           transition-all duration-300 ease-out
-          ${reducedMotion ? '' : 'hover:-translate-y-0.5 hover:ring-black/[0.08] dark:hover:ring-white/[0.12] hover:shadow-lg hover:shadow-black/[0.03] dark:hover:shadow-black/20'}
-          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0f0f0f]`}
+          ${reducedMotion ? '' : 'hover:-translate-y-0.5 hover:ring-black/[0.08] dark:hover:bg-[#1b1b1b] dark:hover:ring-white/[0.12] hover:shadow-lg hover:shadow-black/[0.04]'}
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0e0e0e]`}
         aria-label={`${study.title} – ${study.company}. View case study`}
       >
         <DotGrid />
         
-        <div className="relative p-6 pb-0">
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-1.5">
+        <div className="relative px-6 pt-6 pb-4">
+          <p className="case-eyebrow text-[13px] text-[#6b6b6b] dark:text-[#8a8a8a] mb-2 flex items-center gap-1.5 font-medium">
             <CompanyLogo logo={study.logo} />
             {study.company}
           </p>
-          <h3 className="flex items-center gap-2 text-xl md:text-2xl lg:text-[26px] leading-tight font-bold text-gray-900 dark:text-white mb-1.5 text-balance">
+          <h3 className="case-title flex items-center gap-2 text-[22px] md:text-[24px] lg:text-[26px] leading-[1.2] font-bold text-[#1a1a1a] dark:text-[#f2f2f2] mb-2">
             {study.title}
-            <ArrowIcon className={`w-5 h-5 opacity-0 -translate-x-1 transition-all duration-200 ${reducedMotion ? '' : 'group-hover:opacity-100 group-hover:translate-x-0'}`} />
+            <ArrowIcon className={`w-5 h-5 flex-shrink-0 opacity-0 -translate-x-1 transition-all duration-200 ${reducedMotion ? '' : 'group-hover:opacity-100 group-hover:translate-x-0'}`} />
           </h3>
-          <p className="text-gray-600 dark:text-gray-300 text-sm md:text-base leading-relaxed mb-5 max-w-2xl">
+          <p className="case-subtitle text-[15px] text-[#555] dark:text-[#a1a1a1] leading-relaxed max-w-2xl">
             {study.subtitle}
           </p>
         </div>
 
-        <div className={`relative transition-transform duration-300 ease-out origin-bottom ${reducedMotion ? '' : 'group-hover:scale-[1.02]'}`}>
+        <div className={`relative transition-transform duration-300 ease-out origin-bottom ${reducedMotion ? '' : 'group-hover:scale-[1.015]'}`}>
           {hasMultipleThumbnails ? (
             <div className="grid grid-cols-2 gap-3 px-6 pb-6">
               {study.thumbnails.map((thumb, i) => {
@@ -204,13 +208,14 @@ export function FeaturedCaseCard({ study, index, onOpen }) {
                       videoSrc={clip.sources?.find(s => s.type === 'video/mp4')?.src}
                       webmSrc={clip.sources?.find(s => s.type === 'video/webm')?.src}
                       duration={clip.duration || 15}
+                      startTime={clip.startTime || 0}
                       isHovered={isHovered}
                       isFocused={isFocused}
-                      className="rounded-xl"
+                      className="rounded-2xl"
                     />
                   );
                 }
-                return <StaticClip key={thumb} src={thumb} className="rounded-xl" />;
+                return <StaticClip key={thumb} src={thumb} className="rounded-2xl" />;
               })}
             </div>
           ) : hasVideo ? (
@@ -220,14 +225,15 @@ export function FeaturedCaseCard({ study, index, onOpen }) {
                 videoSrc={videoData.sources?.find(s => s.type === 'video/mp4')?.src}
                 webmSrc={videoData.sources?.find(s => s.type === 'video/webm')?.src}
                 duration={videoData.duration || 15}
+                startTime={videoData.startTime || 0}
                 isHovered={isHovered}
                 isFocused={isFocused}
-                className="rounded-xl"
+                className="rounded-2xl"
               />
             </div>
           ) : (
             <div className="px-6 pb-6">
-              <StaticClip src={study.thumbnails?.[0]} className="rounded-xl" />
+              <StaticClip src={study.thumbnails?.[0]} className="rounded-2xl" />
             </div>
           )}
         </div>
@@ -244,7 +250,6 @@ export function StandardCaseCard({ study, index, onOpen }) {
 
   const hasVideo = study.video?.clips?.length > 0;
   const videoData = study.video?.clips?.[0];
-  const isClickable = !!onOpen || !!study.href;
 
   const CardWrapper = study.href ? 'a' : 'button';
   const cardProps = study.href 
@@ -258,6 +263,7 @@ export function StandardCaseCard({ study, index, onOpen }) {
       whileInView={reducedMotion ? {} : { opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.5, delay, ease: [0.25, 0.1, 0.25, 1] }}
+      className="h-full"
     >
       <CardWrapper
         {...cardProps}
@@ -265,31 +271,31 @@ export function StandardCaseCard({ study, index, onOpen }) {
         onMouseLeave={() => setIsHovered(false)}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
-        className={`group relative w-full text-left rounded-3xl overflow-hidden cursor-pointer block
-          bg-[#f5f5f4] dark:bg-[#1a1a1a]
-          ring-1 ring-black/[0.04] dark:ring-white/[0.08]
+        className={`case-card group relative w-full h-full flex flex-col text-left rounded-3xl overflow-hidden cursor-pointer block
+          bg-[#f7f7f6] dark:bg-[#161616]
+          ring-1 ring-black/[0.05] dark:ring-white/[0.07]
           transition-all duration-300 ease-out
-          ${reducedMotion ? '' : 'hover:-translate-y-0.5 hover:ring-black/[0.08] dark:hover:ring-white/[0.12] hover:shadow-lg hover:shadow-black/[0.03] dark:hover:shadow-black/20'}
-          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0f0f0f]`}
+          ${reducedMotion ? '' : 'hover:-translate-y-0.5 hover:ring-black/[0.08] dark:hover:bg-[#1b1b1b] dark:hover:ring-white/[0.12] hover:shadow-lg hover:shadow-black/[0.04]'}
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0e0e0e]`}
         aria-label={`${study.title} – ${study.company}. ${study.href ? 'Read case study on Medium' : 'View case study'}`}
       >
         <DotGrid />
         
-        <div className="relative p-5 pb-0">
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-1.5 flex items-center gap-1.5">
+        <div className="relative px-5 pt-5 pb-3 flex-1">
+          <p className="case-eyebrow text-[13px] text-[#6b6b6b] dark:text-[#8a8a8a] mb-1.5 flex items-center gap-1.5 font-medium">
             <CompanyLogo logo={study.logo} />
             {study.company}
           </p>
-          <h3 className="flex items-center gap-2 text-lg md:text-xl leading-tight font-bold text-gray-900 dark:text-white mb-1 text-balance">
-            {study.title}
-            <ArrowIcon className={`w-4 h-4 opacity-0 -translate-x-1 transition-all duration-200 ${reducedMotion ? '' : 'group-hover:opacity-100 group-hover:translate-x-0'}`} />
+          <h3 className="case-title flex items-center gap-2 text-[18px] md:text-[20px] leading-[1.25] font-bold text-[#1a1a1a] dark:text-[#f2f2f2] mb-1.5">
+            <span className="flex-1">{study.title}</span>
+            <ArrowIcon className={`w-4 h-4 flex-shrink-0 opacity-0 -translate-x-1 transition-all duration-200 ${reducedMotion ? '' : 'group-hover:opacity-100 group-hover:translate-x-0'}`} />
           </h3>
-          <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-4">
+          <p className="case-subtitle text-[14px] text-[#555] dark:text-[#a1a1a1] leading-relaxed">
             {study.subtitle}
           </p>
         </div>
 
-        <div className={`relative transition-transform duration-300 ease-out origin-bottom ${reducedMotion ? '' : 'group-hover:scale-[1.02]'}`}>
+        <div className={`relative transition-transform duration-300 ease-out origin-bottom ${reducedMotion ? '' : 'group-hover:scale-[1.015]'}`}>
           {hasVideo ? (
             <div className="px-5 pb-5">
               <VideoClip
@@ -297,14 +303,15 @@ export function StandardCaseCard({ study, index, onOpen }) {
                 videoSrc={videoData.sources?.find(s => s.type === 'video/mp4')?.src}
                 webmSrc={videoData.sources?.find(s => s.type === 'video/webm')?.src}
                 duration={videoData.duration || 15}
+                startTime={videoData.startTime || 0}
                 isHovered={isHovered}
                 isFocused={isFocused}
-                className="rounded-xl"
+                className="rounded-2xl"
               />
             </div>
           ) : (
             <div className="px-5 pb-5">
-              <StaticClip src={study.thumbnail || study.thumbnails?.[0]} className="rounded-xl" />
+              <StaticClip src={study.thumbnail || study.thumbnails?.[0]} className="rounded-2xl" />
             </div>
           )}
         </div>

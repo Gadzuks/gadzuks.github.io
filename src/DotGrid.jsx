@@ -66,13 +66,13 @@ export default function DotGrid({ className = "" }) {
       ctx.clearRect(0, 0, rect.width, rect.height);
 
       const dark = isDark();
-      const baseAlpha = dark ? 0.12 : 0.06;
-      const glowAlpha = dark ? 0.5 : 0.4;
-      const dotColor = dark ? "100, 120, 160" : "100, 110, 140";
+      const baseAlpha = dark ? 0.04 : 0.05;
+      const glowAlpha = dark ? 0.35 : 0.4;
+      const dotColor = dark ? "150, 150, 150" : "100, 110, 140";
 
       for (const dot of state.dots) {
         const alpha = baseAlpha + dot.brightness * (glowAlpha - baseAlpha);
-        const radius = DOT_RADIUS + dot.brightness * 0.5;
+        const radius = DOT_RADIUS + dot.brightness * 0.4;
         ctx.beginPath();
         ctx.arc(dot.x, dot.y, radius, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(${dotColor}, ${alpha})`;

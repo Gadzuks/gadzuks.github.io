@@ -34,6 +34,7 @@ export const CASE_STUDIES = [
           label:
             "Screen recording of the Hightouch agent answering a question about loyalty members. Hovering its citations shows the definitions it used, with Loyalty member marked Assumed. Opening Loyalty member shows its proposed SQL, and a message confirms it is waiting for review by approvers.",
           ...film("definitions-agent-story", 14),
+          startTime: 5,
         },
         {
           title: "Verifying Definitions",
