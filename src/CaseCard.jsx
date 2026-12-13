@@ -168,31 +168,27 @@ export function FeaturedCaseCard({ study, index, onOpen }) {
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         className={`group relative w-full text-left rounded-3xl overflow-hidden cursor-pointer
-          bg-gray-50 dark:bg-gray-900/80
-          ring-1 ring-black/[0.04] dark:ring-white/[0.06]
+          bg-[#f5f5f4] dark:bg-[#1a1a1a]
+          ring-1 ring-black/[0.04] dark:ring-white/[0.08]
           transition-all duration-300 ease-out
-          ${reducedMotion ? '' : 'hover:-translate-y-0.5 hover:ring-black/[0.08] dark:hover:ring-white/[0.1] hover:shadow-lg hover:shadow-black/[0.03]'}
-          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2`}
+          ${reducedMotion ? '' : 'hover:-translate-y-0.5 hover:ring-black/[0.08] dark:hover:ring-white/[0.12] hover:shadow-lg hover:shadow-black/[0.03] dark:hover:shadow-black/20'}
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0f0f0f]`}
         aria-label={`${study.title} – ${study.company}. View case study`}
       >
         <DotGrid />
         
         <div className="relative p-6 pb-0">
-          <p className="text-sm text-gray-400 dark:text-gray-500 mb-2 flex items-center gap-1.5">
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-1.5">
             <CompanyLogo logo={study.logo} />
             {study.company}
           </p>
-          <h3 className="text-xl md:text-2xl lg:text-[26px] leading-tight font-bold text-gray-900 dark:text-gray-100 mb-1.5 text-balance">
+          <h3 className="flex items-center gap-2 text-xl md:text-2xl lg:text-[26px] leading-tight font-bold text-gray-900 dark:text-white mb-1.5 text-balance">
             {study.title}
+            <ArrowIcon className={`w-5 h-5 opacity-0 -translate-x-1 transition-all duration-200 ${reducedMotion ? '' : 'group-hover:opacity-100 group-hover:translate-x-0'}`} />
           </h3>
-          <p className="text-gray-500 dark:text-gray-400 text-sm md:text-base leading-relaxed mb-5 max-w-2xl">
+          <p className="text-gray-600 dark:text-gray-300 text-sm md:text-base leading-relaxed mb-5 max-w-2xl">
             {study.subtitle}
           </p>
-          
-          <div className="flex items-center gap-1.5 text-sm text-gray-400 dark:text-gray-500 mb-5">
-            <span>View case study</span>
-            <ArrowIcon className={`w-4 h-4 transition-transform duration-200 ${reducedMotion ? '' : 'group-hover:translate-x-0.5'}`} />
-          </div>
         </div>
 
         <div className={`relative transition-transform duration-300 ease-out origin-bottom ${reducedMotion ? '' : 'group-hover:scale-[1.02]'}`}>
@@ -270,24 +266,25 @@ export function StandardCaseCard({ study, index, onOpen }) {
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         className={`group relative w-full text-left rounded-3xl overflow-hidden cursor-pointer block
-          bg-gray-50 dark:bg-gray-900/80
-          ring-1 ring-black/[0.04] dark:ring-white/[0.06]
+          bg-[#f5f5f4] dark:bg-[#1a1a1a]
+          ring-1 ring-black/[0.04] dark:ring-white/[0.08]
           transition-all duration-300 ease-out
-          ${reducedMotion ? '' : 'hover:-translate-y-0.5 hover:ring-black/[0.08] dark:hover:ring-white/[0.1] hover:shadow-lg hover:shadow-black/[0.03]'}
-          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2`}
+          ${reducedMotion ? '' : 'hover:-translate-y-0.5 hover:ring-black/[0.08] dark:hover:ring-white/[0.12] hover:shadow-lg hover:shadow-black/[0.03] dark:hover:shadow-black/20'}
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0f0f0f]`}
         aria-label={`${study.title} – ${study.company}. ${study.href ? 'Read case study on Medium' : 'View case study'}`}
       >
         <DotGrid />
         
         <div className="relative p-5 pb-0">
-          <p className="text-sm text-gray-400 dark:text-gray-500 mb-1.5 flex items-center gap-1.5">
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-1.5 flex items-center gap-1.5">
             <CompanyLogo logo={study.logo} />
             {study.company}
           </p>
-          <h3 className="text-lg md:text-xl leading-tight font-bold text-gray-900 dark:text-gray-100 mb-1 text-balance">
+          <h3 className="flex items-center gap-2 text-lg md:text-xl leading-tight font-bold text-gray-900 dark:text-white mb-1 text-balance">
             {study.title}
+            <ArrowIcon className={`w-4 h-4 opacity-0 -translate-x-1 transition-all duration-200 ${reducedMotion ? '' : 'group-hover:opacity-100 group-hover:translate-x-0'}`} />
           </h3>
-          <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed mb-4">
+          <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-4">
             {study.subtitle}
           </p>
         </div>
