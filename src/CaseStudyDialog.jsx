@@ -110,7 +110,7 @@ export default function CaseStudyDialog({ study, opener, onClose }) {
           )}
 
           {isSingleVideo ? (
-            <div className="mt-8 md:mt-10 max-w-4xl mx-auto">
+            <div className="mt-8 md:mt-10 max-w-4xl">
               <article className="min-w-0">
                 <Film 
                   sources={clips[0].sources} 
@@ -118,7 +118,7 @@ export default function CaseStudyDialog({ study, opener, onClose }) {
                   title={clips[0].title ?? dialogTitle} 
                   label={clips[0].label} 
                 />
-                <div className="mt-5 space-y-4 text-gray-500 leading-relaxed text-pretty max-w-prose mx-auto text-center">
+                <div className="mt-5 space-y-4 text-gray-500 leading-relaxed text-pretty max-w-prose text-sm xl:text-base">
                   {[clips[0].caption].flat().map((paragraph) => (
                     <p key={paragraph} className="whitespace-pre-wrap">{paragraph}</p>
                   ))}

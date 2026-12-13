@@ -14,7 +14,7 @@ export default function CaseStudies() {
     <section id="work" aria-label="Work" className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto pt-32 pb-24 scroll-mt-8">
       <h2 className="sr-only">Work</h2>
 
-      <div className="flex flex-col gap-6 md:gap-8">
+      <div className="space-y-20 md:space-y-24">
         {featured.map((study, i) => (
           <FeaturedCaseCard
             key={study.id}
@@ -26,16 +26,16 @@ export default function CaseStudies() {
             }}
           />
         ))}
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-          {standard.map((study, i) => (
-            <StandardCaseCard
-              key={study.id}
-              study={study}
-              index={featured.length + i}
-            />
-          ))}
-        </div>
+      </div>
+      
+      <div className="mt-20 md:mt-24 space-y-16 md:space-y-20 border-t border-gray-200 pt-20 md:pt-24">
+        {standard.map((study, i) => (
+          <StandardCaseCard
+            key={study.id}
+            study={study}
+            index={featured.length + i}
+          />
+        ))}
       </div>
 
       <CaseStudyDialog
