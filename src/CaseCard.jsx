@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import CompanyLogo from "./CompanyLogo";
 import DotGrid from "./DotGrid";
@@ -19,15 +19,6 @@ function PlayIcon({ className = "" }) {
   );
 }
 
-function PauseIcon({ className = "" }) {
-  return (
-    <svg className={className} viewBox="0 0 12 12" fill="currentColor">
-      <rect x="2.5" y="2" width="2.5" height="8" rx="0.5" />
-      <rect x="7" y="2" width="2.5" height="8" rx="0.5" />
-    </svg>
-  );
-}
-
 function ArrowIcon({ className = "" }) {
   return (
     <svg className={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -36,74 +27,22 @@ function ArrowIcon({ className = "" }) {
   );
 }
 
-function VideoBadge({ duration, isPlaying }) {
+function VideoBadge({ duration, isHovered }) {
+  const reducedMotion = useReducedMotion();
   return (
-    <div className="absolute bottom-3 left-3 z-10 flex items-center gap-1.5 px-2 py-1 rounded-full bg-black/50 backdrop-blur-md text-white text-xs font-medium">
-      {isPlaying ? (
-        <PauseIcon className="w-3 h-3" />
-      ) : (
-        <PlayIcon className="w-3 h-3" />
-      )}
+    <div 
+      className={`absolute bottom-3 left-3 z-10 flex items-center gap-1.5 px-2 py-1 rounded-full backdrop-blur-md text-white text-xs font-medium transition-all duration-200
+        ${isHovered && !reducedMotion ? 'bg-black/60' : 'bg-black/40'}`}
+    >
+      <PlayIcon 
+        className={`w-3 h-3 transition-transform duration-200 ${isHovered && !reducedMotion ? 'scale-110' : ''}`} 
+      />
       <span>{formatDuration(duration)}</span>
     </div>
   );
 }
 
-function VideoClip({ 
-  poster, 
-  videoSrc, 
-  webmSrc,
-  duration,
-  startTime = 0,
-  isHovered, 
-  isFocused,
-  className = "" 
-}) {
-  const videoRef = useRef(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const reducedMotion = useReducedMotion();
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
-  const [isInView, setIsInView] = useState(false);
-
-  useEffect(() => {
-    setIsTouchDevice('ontouchstart' in window || navigator.maxTouchPoints > 0);
-  }, []);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    const shouldPlay = isTouchDevice 
-      ? isInView && !reducedMotion
-      : (isHovered || isFocused) && !reducedMotion;
-
-    if (shouldPlay) {
-      if (startTime > 0 && video.currentTime < startTime) {
-        video.currentTime = startTime;
-      }
-      video.play().catch(() => {});
-      setIsPlaying(true);
-    } else {
-      video.pause();
-      video.currentTime = startTime;
-      setIsPlaying(false);
-    }
-  }, [isHovered, isFocused, isTouchDevice, isInView, reducedMotion, startTime]);
-
-  useEffect(() => {
-    if (!isTouchDevice) return;
-    
-    const video = videoRef.current;
-    if (!video) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsInView(entry.isIntersecting),
-      { threshold: 0.5 }
-    );
-    observer.observe(video);
-    return () => observer.disconnect();
-  }, [isTouchDevice]);
-
+function VideoThumbnail({ poster, duration, isHovered, className = "" }) {
   return (
     <div className={`relative aspect-video overflow-hidden ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.06] ${className}`}>
       <img
@@ -112,26 +51,14 @@ function VideoClip({
         loading="lazy"
         decoding="async"
         draggable={false}
-        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${isPlaying ? 'opacity-0' : 'opacity-100'}`}
-      />
-      <video
-        ref={videoRef}
-        muted
-        loop
-        playsInline
-        preload="none"
-        poster={poster}
         className="h-full w-full object-cover"
-      >
-        {webmSrc && <source src={webmSrc} type="video/webm" />}
-        <source src={videoSrc} type="video/mp4" />
-      </video>
-      <VideoBadge duration={duration} isPlaying={isPlaying} />
+      />
+      <VideoBadge duration={duration} isHovered={isHovered} />
     </div>
   );
 }
 
-function StaticClip({ src, className = "" }) {
+function StaticThumbnail({ src, className = "" }) {
   return (
     <div className={`relative aspect-video overflow-hidden ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.06] ${className}`}>
       <img
@@ -152,9 +79,7 @@ export function FeaturedCaseCard({ study, index, onOpen }) {
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const hasMultipleThumbnails = study.thumbnails && study.thumbnails.length > 1;
-
-  const videoData = study.video?.clips?.[0];
-  const hasVideo = !!videoData;
+  const isActive = isHovered || isFocused;
 
   return (
     <motion.article
@@ -202,38 +127,30 @@ export function FeaturedCaseCard({ study, index, onOpen }) {
                 const clip = study.video?.clips?.[i];
                 if (clip) {
                   return (
-                    <VideoClip
+                    <VideoThumbnail
                       key={thumb}
                       poster={thumb}
-                      videoSrc={clip.sources?.find(s => s.type === 'video/mp4')?.src}
-                      webmSrc={clip.sources?.find(s => s.type === 'video/webm')?.src}
                       duration={clip.duration || 15}
-                      startTime={clip.startTime || 0}
-                      isHovered={isHovered}
-                      isFocused={isFocused}
+                      isHovered={isActive}
                       className="rounded-2xl"
                     />
                   );
                 }
-                return <StaticClip key={thumb} src={thumb} className="rounded-2xl" />;
+                return <StaticThumbnail key={thumb} src={thumb} className="rounded-2xl" />;
               })}
             </div>
-          ) : hasVideo ? (
+          ) : study.video?.clips?.[0] ? (
             <div className="px-6 pb-6">
-              <VideoClip
+              <VideoThumbnail
                 poster={study.thumbnails?.[0]}
-                videoSrc={videoData.sources?.find(s => s.type === 'video/mp4')?.src}
-                webmSrc={videoData.sources?.find(s => s.type === 'video/webm')?.src}
-                duration={videoData.duration || 15}
-                startTime={videoData.startTime || 0}
-                isHovered={isHovered}
-                isFocused={isFocused}
+                duration={study.video.clips[0].duration || 15}
+                isHovered={isActive}
                 className="rounded-2xl"
               />
             </div>
           ) : (
             <div className="px-6 pb-6">
-              <StaticClip src={study.thumbnails?.[0]} className="rounded-2xl" />
+              <StaticThumbnail src={study.thumbnails?.[0]} className="rounded-2xl" />
             </div>
           )}
         </div>
@@ -247,6 +164,7 @@ export function StandardCaseCard({ study, index, onOpen }) {
   const delay = index * staggerDelay;
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
+  const isActive = isHovered || isFocused;
 
   const hasVideo = study.video?.clips?.length > 0;
   const videoData = study.video?.clips?.[0];
@@ -298,20 +216,16 @@ export function StandardCaseCard({ study, index, onOpen }) {
         <div className={`relative transition-transform duration-300 ease-out origin-bottom ${reducedMotion ? '' : 'group-hover:scale-[1.015]'}`}>
           {hasVideo ? (
             <div className="px-5 pb-5">
-              <VideoClip
+              <VideoThumbnail
                 poster={study.thumbnails?.[0] || videoData.poster}
-                videoSrc={videoData.sources?.find(s => s.type === 'video/mp4')?.src}
-                webmSrc={videoData.sources?.find(s => s.type === 'video/webm')?.src}
                 duration={videoData.duration || 15}
-                startTime={videoData.startTime || 0}
-                isHovered={isHovered}
-                isFocused={isFocused}
+                isHovered={isActive}
                 className="rounded-2xl"
               />
             </div>
           ) : (
             <div className="px-5 pb-5">
-              <StaticClip src={study.thumbnail || study.thumbnails?.[0]} className="rounded-2xl" />
+              <StaticThumbnail src={study.thumbnail || study.thumbnails?.[0]} className="rounded-2xl" />
             </div>
           )}
         </div>
