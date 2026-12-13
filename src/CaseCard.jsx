@@ -1,23 +1,138 @@
+import { useRef, useState, useEffect } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import CompanyLogo from "./CompanyLogo";
 import DotGrid from "./DotGrid";
 
-const staggerDelay = 0.08;
+const staggerDelay = 0.06;
+
+function formatDuration(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
+}
+
+function PlayIcon({ className = "" }) {
+  return (
+    <svg className={className} viewBox="0 0 12 12" fill="currentColor">
+      <path d="M3 2.5v7l6-3.5-6-3.5z" />
+    </svg>
+  );
+}
+
+function PauseIcon({ className = "" }) {
+  return (
+    <svg className={className} viewBox="0 0 12 12" fill="currentColor">
+      <rect x="2.5" y="2" width="2.5" height="8" rx="0.5" />
+      <rect x="7" y="2" width="2.5" height="8" rx="0.5" />
+    </svg>
+  );
+}
 
 function ArrowIcon({ className = "" }) {
   return (
-    <svg className={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+    <svg className={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <path d="M6 12l4-4-4-4" />
     </svg>
   );
 }
 
-function MediaClip({ src, alt = "", className = "" }) {
+function VideoBadge({ duration, isPlaying }) {
   return (
-    <div className={`relative aspect-video overflow-hidden rounded-xl bg-gray-100 ring-1 ring-black/5 dark:bg-gray-50 dark:ring-white/[0.06] ${className}`}>
+    <div className="absolute bottom-3 left-3 z-10 flex items-center gap-1.5 px-2 py-1 rounded-full bg-black/40 backdrop-blur-md text-white text-xs font-medium shadow-sm">
+      {isPlaying ? (
+        <PauseIcon className="w-3 h-3" />
+      ) : (
+        <PlayIcon className="w-3 h-3" />
+      )}
+      <span>{formatDuration(duration)}</span>
+    </div>
+  );
+}
+
+function VideoClip({ 
+  poster, 
+  videoSrc, 
+  webmSrc,
+  duration,
+  isHovered, 
+  isFocused,
+  className = "" 
+}) {
+  const videoRef = useRef(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [isInView, setIsInView] = useState(false);
+
+  useEffect(() => {
+    setIsTouchDevice('ontouchstart' in window || navigator.maxTouchPoints > 0);
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const shouldPlay = isTouchDevice 
+      ? isInView && !reducedMotion
+      : (isHovered || isFocused) && !reducedMotion;
+
+    if (shouldPlay) {
+      video.play().catch(() => {});
+      setIsPlaying(true);
+    } else {
+      video.pause();
+      video.currentTime = 0;
+      setIsPlaying(false);
+    }
+  }, [isHovered, isFocused, isTouchDevice, isInView, reducedMotion]);
+
+  useEffect(() => {
+    if (!isTouchDevice) return;
+    
+    const video = videoRef.current;
+    if (!video) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { threshold: 0.5 }
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [isTouchDevice]);
+
+  return (
+    <div className={`relative aspect-video overflow-hidden ${className}`}>
+      <img
+        src={poster}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${isPlaying ? 'opacity-0' : 'opacity-100'}`}
+      />
+      <video
+        ref={videoRef}
+        muted
+        loop
+        playsInline
+        preload="none"
+        poster={poster}
+        className="h-full w-full object-cover"
+      >
+        {webmSrc && <source src={webmSrc} type="video/webm" />}
+        <source src={videoSrc} type="video/mp4" />
+      </video>
+      <VideoBadge duration={duration} isPlaying={isPlaying} />
+    </div>
+  );
+}
+
+function StaticClip({ src, className = "" }) {
+  return (
+    <div className={`relative aspect-video overflow-hidden ${className}`}>
       <img
         src={src}
-        alt={alt}
+        alt=""
         loading="lazy"
         decoding="async"
         draggable={false}
@@ -30,88 +145,173 @@ function MediaClip({ src, alt = "", className = "" }) {
 export function FeaturedCaseCard({ study, index, onOpen }) {
   const reducedMotion = useReducedMotion();
   const delay = index * staggerDelay;
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
   const hasMultipleThumbnails = study.thumbnails && study.thumbnails.length > 1;
+
+  const videoData = study.video?.clips?.[0];
+  const hasVideo = !!videoData;
 
   return (
     <motion.article
       data-build="box"
-      className="group relative -mx-6 px-6 py-6 rounded-2xl"
-      initial={reducedMotion ? {} : { opacity: 0, y: 16 }}
+      initial={reducedMotion ? {} : { opacity: 0, y: 20 }}
       whileInView={reducedMotion ? {} : { opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.4, delay, ease: [0.25, 0.1, 0.25, 1] }}
+      transition={{ duration: 0.5, delay, ease: [0.25, 0.1, 0.25, 1] }}
     >
-      <DotGrid />
       <button
         type="button"
         onClick={onOpen}
-        className="relative w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-4 rounded-xl"
-        aria-label={`${study.title}, view case study`}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        className={`group relative w-full text-left rounded-3xl overflow-hidden cursor-pointer
+          bg-gray-50 dark:bg-gray-900/80
+          ring-1 ring-black/[0.04] dark:ring-white/[0.06]
+          transition-all duration-300 ease-out
+          ${reducedMotion ? '' : 'hover:-translate-y-0.5 hover:ring-black/[0.08] dark:hover:ring-white/[0.1] hover:shadow-lg hover:shadow-black/[0.03]'}
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2`}
+        aria-label={`${study.title} – ${study.company}. View case study`}
       >
-        <p className="text-sm text-gray-400 mb-2 flex items-center gap-1">
-          <CompanyLogo logo={study.logo} />
-          {study.company}
-        </p>
-        <h3 className="text-[22px] md:text-2xl lg:text-[28px] leading-tight font-bold text-gray-900 dark:text-gray-100 mb-2 text-balance group-hover:text-gray-500 transition-colors duration-200">
-          {study.title}
-        </h3>
-        <p className="text-gray-500 leading-relaxed text-base mb-6 max-w-xl">{study.subtitle}</p>
+        <DotGrid />
         
-        {hasMultipleThumbnails ? (
-          <div className="grid grid-cols-2 gap-3 md:gap-4">
-            {study.thumbnails.map((thumb, i) => (
-              <motion.div
-                key={thumb}
-                className="transition-transform duration-300 ease-out group-hover:scale-[1.01]"
-                style={{ transitionDelay: `${i * 50}ms` }}
-              >
-                <MediaClip src={thumb} />
-              </motion.div>
-            ))}
+        <div className="relative p-6 pb-0">
+          <p className="text-sm text-gray-400 dark:text-gray-500 mb-2 flex items-center gap-1.5">
+            <CompanyLogo logo={study.logo} />
+            {study.company}
+          </p>
+          <h3 className="text-xl md:text-2xl lg:text-[26px] leading-tight font-bold text-gray-900 dark:text-gray-100 mb-1.5 text-balance">
+            {study.title}
+          </h3>
+          <p className="text-gray-500 dark:text-gray-400 text-sm md:text-base leading-relaxed mb-5 max-w-2xl">
+            {study.subtitle}
+          </p>
+          
+          <div className="flex items-center gap-1.5 text-sm text-gray-400 dark:text-gray-500 mb-5">
+            <span>View case study</span>
+            <ArrowIcon className={`w-4 h-4 transition-transform duration-200 ${reducedMotion ? '' : 'group-hover:translate-x-0.5'}`} />
           </div>
-        ) : (
-          <motion.div className="transition-transform duration-300 ease-out group-hover:scale-[1.01]">
-            <MediaClip src={study.thumbnails?.[0]} />
-          </motion.div>
-        )}
-        
-        <span className="mt-4 inline-flex items-center gap-1 text-sm text-gray-400 transition-colors duration-200 group-hover:text-gray-600">
-          View case study
-          <ArrowIcon className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-        </span>
+        </div>
+
+        <div className={`relative transition-transform duration-300 ease-out origin-bottom ${reducedMotion ? '' : 'group-hover:scale-[1.02]'}`}>
+          {hasMultipleThumbnails ? (
+            <div className="grid grid-cols-2 gap-3 px-6 pb-6">
+              {study.thumbnails.map((thumb, i) => {
+                const clip = study.video?.clips?.[i];
+                if (clip) {
+                  return (
+                    <VideoClip
+                      key={thumb}
+                      poster={thumb}
+                      videoSrc={clip.sources?.find(s => s.type === 'video/mp4')?.src}
+                      webmSrc={clip.sources?.find(s => s.type === 'video/webm')?.src}
+                      duration={clip.duration || 15}
+                      isHovered={isHovered}
+                      isFocused={isFocused}
+                      className="rounded-xl"
+                    />
+                  );
+                }
+                return <StaticClip key={thumb} src={thumb} className="rounded-xl" />;
+              })}
+            </div>
+          ) : hasVideo ? (
+            <div className="px-6 pb-6">
+              <VideoClip
+                poster={study.thumbnails?.[0]}
+                videoSrc={videoData.sources?.find(s => s.type === 'video/mp4')?.src}
+                webmSrc={videoData.sources?.find(s => s.type === 'video/webm')?.src}
+                duration={videoData.duration || 15}
+                isHovered={isHovered}
+                isFocused={isFocused}
+                className="rounded-xl"
+              />
+            </div>
+          ) : (
+            <div className="px-6 pb-6">
+              <StaticClip src={study.thumbnails?.[0]} className="rounded-xl" />
+            </div>
+          )}
+        </div>
       </button>
     </motion.article>
   );
 }
 
-export function StandardCaseCard({ study, index }) {
+export function StandardCaseCard({ study, index, onOpen }) {
   const reducedMotion = useReducedMotion();
   const delay = index * staggerDelay;
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+
+  const hasVideo = study.video?.clips?.length > 0;
+  const videoData = study.video?.clips?.[0];
+  const isClickable = !!onOpen || !!study.href;
+
+  const CardWrapper = study.href ? 'a' : 'button';
+  const cardProps = study.href 
+    ? { href: study.href, target: "_blank", rel: "noopener noreferrer" }
+    : { type: "button", onClick: onOpen };
 
   return (
     <motion.article
       data-build="box"
-      className="group relative"
-      initial={reducedMotion ? {} : { opacity: 0, y: 16 }}
+      initial={reducedMotion ? {} : { opacity: 0, y: 20 }}
       whileInView={reducedMotion ? {} : { opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.4, delay, ease: [0.25, 0.1, 0.25, 1] }}
+      transition={{ duration: 0.5, delay, ease: [0.25, 0.1, 0.25, 1] }}
     >
-      <a
-        href={study.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="block outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-4 rounded-sm"
+      <CardWrapper
+        {...cardProps}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        className={`group relative w-full text-left rounded-3xl overflow-hidden cursor-pointer block
+          bg-gray-50 dark:bg-gray-900/80
+          ring-1 ring-black/[0.04] dark:ring-white/[0.06]
+          transition-all duration-300 ease-out
+          ${reducedMotion ? '' : 'hover:-translate-y-0.5 hover:ring-black/[0.08] dark:hover:ring-white/[0.1] hover:shadow-lg hover:shadow-black/[0.03]'}
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2`}
+        aria-label={`${study.title} – ${study.company}. ${study.href ? 'Read case study on Medium' : 'View case study'}`}
       >
-        <p className="text-sm text-gray-400 mb-2 flex items-center gap-1">
-          <CompanyLogo logo={study.logo} />
-          {study.company}
-        </p>
-        <h3 className="text-[22px] md:text-2xl lg:text-[28px] leading-tight font-bold text-gray-900 mb-2 text-balance group-hover:text-gray-500 transition-colors duration-200">
-          {study.title}
-        </h3>
-        <p className="text-gray-500 leading-relaxed text-base">{study.subtitle}</p>
-      </a>
+        <DotGrid />
+        
+        <div className="relative p-5 pb-0">
+          <p className="text-sm text-gray-400 dark:text-gray-500 mb-1.5 flex items-center gap-1.5">
+            <CompanyLogo logo={study.logo} />
+            {study.company}
+          </p>
+          <h3 className="text-lg md:text-xl leading-tight font-bold text-gray-900 dark:text-gray-100 mb-1 text-balance">
+            {study.title}
+          </h3>
+          <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed mb-4">
+            {study.subtitle}
+          </p>
+        </div>
+
+        <div className={`relative transition-transform duration-300 ease-out origin-bottom ${reducedMotion ? '' : 'group-hover:scale-[1.02]'}`}>
+          {hasVideo ? (
+            <div className="px-5 pb-5">
+              <VideoClip
+                poster={study.thumbnails?.[0] || videoData.poster}
+                videoSrc={videoData.sources?.find(s => s.type === 'video/mp4')?.src}
+                webmSrc={videoData.sources?.find(s => s.type === 'video/webm')?.src}
+                duration={videoData.duration || 15}
+                isHovered={isHovered}
+                isFocused={isFocused}
+                className="rounded-xl"
+              />
+            </div>
+          ) : (
+            <div className="px-5 pb-5">
+              <StaticClip src={study.thumbnail || study.thumbnails?.[0]} className="rounded-xl" />
+            </div>
+          )}
+        </div>
+      </CardWrapper>
     </motion.article>
   );
 }

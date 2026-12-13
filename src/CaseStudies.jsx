@@ -7,35 +7,53 @@ export default function CaseStudies() {
   const [openStudy, setOpenStudy] = useState(null);
   const opener = useRef(null);
 
-  const featured = CASE_STUDIES.filter((s) => s.type === "featured");
-  const standard = CASE_STUDIES.filter((s) => s.type === "standard");
+  // Hightouch is the hero card
+  const heroCard = CASE_STUDIES.find(s => s.id === "hightouch-agent");
+  // DataRobot is secondary featured (full-width)
+  const secondaryCard = CASE_STUDIES.find(s => s.id === "datarobot-pipeline");
+  // New Relic and Social Report are in a 2-column grid
+  const gridCards = CASE_STUDIES.filter(s => s.type === "standard");
+
+  const handleOpen = (study, e) => {
+    opener.current = e.currentTarget;
+    setOpenStudy(study);
+  };
 
   return (
     <section id="work" aria-label="Work" className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto pt-32 pb-24 scroll-mt-8">
       <h2 className="sr-only">Work</h2>
 
-      <div className="space-y-20 md:space-y-24">
-        {featured.map((study, i) => (
+      <div className="space-y-6">
+        {/* Hero: Hightouch full-width */}
+        {heroCard && (
           <FeaturedCaseCard
-            key={study.id}
-            study={study}
-            index={i}
-            onOpen={(e) => {
-              opener.current = e.currentTarget;
-              setOpenStudy(study);
-            }}
+            study={heroCard}
+            index={0}
+            onOpen={(e) => handleOpen(heroCard, e)}
           />
-        ))}
-      </div>
-      
-      <div className="mt-20 md:mt-24 space-y-16 md:space-y-20 border-t border-gray-200 pt-20 md:pt-24">
-        {standard.map((study, i) => (
-          <StandardCaseCard
-            key={study.id}
-            study={study}
-            index={featured.length + i}
+        )}
+
+        {/* Secondary: DataRobot full-width */}
+        {secondaryCard && (
+          <FeaturedCaseCard
+            study={secondaryCard}
+            index={1}
+            onOpen={(e) => handleOpen(secondaryCard, e)}
           />
-        ))}
+        )}
+
+        {/* Grid: New Relic and Social Report */}
+        {gridCards.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {gridCards.map((study, i) => (
+              <StandardCaseCard
+                key={study.id}
+                study={study}
+                index={2 + i}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       <CaseStudyDialog

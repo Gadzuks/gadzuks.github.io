@@ -1,12 +1,13 @@
 import { LOGOS } from "./companyLogos";
 
-const film = (name) => ({
+const film = (name, duration) => ({
   sources: [
     { src: `/videos/${name}.webm`, type: "video/webm" },
     { src: `/videos/${name}.mp4`, type: "video/mp4" },
   ],
   poster: `/pictures/${name}-poster.png`,
   thumb: `/pictures/optimized/${name}-poster-240w.webp`,
+  duration,
 });
 
 export const CASE_STUDIES = [
@@ -32,7 +33,7 @@ export const CASE_STUDIES = [
             "When a marketer asks a question, the answer shows which definitions the agent assumed and the SQL behind them. Each new assumption is sent to a review queue.",
           label:
             "Screen recording of the Hightouch agent answering a question about loyalty members. Hovering its citations shows the definitions it used, with Loyalty member marked Assumed. Opening Loyalty member shows its proposed SQL, and a message confirms it is waiting for review by approvers.",
-          ...film("definitions-agent-story"),
+          ...film("definitions-agent-story", 14),
         },
         {
           title: "Verifying Definitions",
@@ -40,7 +41,7 @@ export const CASE_STUDIES = [
             "The review queue where a data specialist checks the business definition and SQL for each assumption, then approves or corrects it into a definition. The agent uses it from then on in future chat sessions.",
           label:
             "Screen recording of the Hightouch Definitions list filtered to Needs review. An approver opens the assumed definition Lapsed shopper, reviews its SQL and the session that used it, and verifies it. A later question to the agent then cites Lapsed shopper as Verified.",
-          ...film("approvers-agent-story"),
+          ...film("approvers-agent-story", 16),
         },
       ],
     },
@@ -65,7 +66,7 @@ export const CASE_STUDIES = [
             "The visual pipeline builder showing a churn-prediction workflow. Steps like data ingestion, feature engineering, and model training connect through a drag-and-drop interface, with parallel branches for XGBoost and LightGBM training leading to evaluation and deployment.",
           label:
             "Screen recording of the DataRobot pipeline designer showing a churn-prediction workflow with connected steps for data ingestion, feature engineering, model training with XGBoost and LightGBM in parallel, evaluation metrics, and model deployment.",
-          ...film("datarobot-pipeline"),
+          ...film("datarobot-pipeline", 20),
         },
       ],
     },
@@ -76,7 +77,8 @@ export const CASE_STUDIES = [
     company: "New Relic",
     logo: LOGOS.newRelic,
     title: "The Evolution of APM Customer Experience",
-    subtitle: "Redesigned summary tiles to surface actionable insights for vulnerability management.",
+    subtitle: "Redesigned summary tiles to surface actionable insights.",
+    thumbnail: `/pictures/new-relic-apm-thumb.png`,
     href: "https://medium.com/@jdemaria43/creating-signal-amongst-noise-the-evolution-of-apm-customer-experience-4085d42a658",
   },
   {
@@ -85,7 +87,8 @@ export const CASE_STUDIES = [
     company: "Social Report",
     logo: LOGOS.socialReport,
     title: "Social Media Management Product Design",
-    subtitle: "Designing a comprehensive social media management platform.",
+    subtitle: "Comprehensive publishing and analytics platform.",
+    thumbnail: `/pictures/social-report-thumb.png`,
     href: "https://medium.com/@jdemaria43/social-media-management-product-design-c71e95f82c84",
   },
 ];
