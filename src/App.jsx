@@ -209,9 +209,7 @@ export default function App() {
       <section id="experience" aria-label="Experience" className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto py-32">
         <h2 className="sr-only">Experience</h2>
         <div ref={experienceListRef} className="relative">
-          <p data-build="type" className="text-gray-500 mb-6">Over a decade thinking about people and how I can make their life 1% better using technology.</p>
-
-          <div data-build="hop" className="relative h-8 mb-1">
+          <div data-build="hop" className="relative h-8 mb-6">
             <ScrollCrab
               targetRef={experienceListRef}
               wobbleMax={dials.crab.wobbleMax}
@@ -292,6 +290,8 @@ export default function App() {
               setActiveCrab={setActiveCrab}
             />
           </div>
+
+          <p data-build="type" className="text-gray-500 mb-6">Over a decade thinking about people and how I can make their life better using technology.</p>
 
           <div className="space-y-0 divide-y divide-gray-200">
           {[
