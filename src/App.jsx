@@ -10,6 +10,7 @@ import WavyUnderline from "./WavyUnderline";
 import CursorSwarm from "./CursorSwarm";
 import CompanyLogo from "./CompanyLogo";
 import RecentWork from "./RecentWork";
+import CaseStudies from "./CaseStudies";
 import { LOGOS } from "./companyLogos";
 import PullChain from "./PullChain";
 
@@ -206,43 +207,7 @@ export default function App() {
       <RecentWork />
 
       {/* Case Studies */}
-      <section className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto py-32">
-        <h2 data-build="box" className="text-sm font-semibold tracking-widest text-gray-900 border-b border-gray-900 inline-block pb-1 mb-20">
-          CASE STUDIES
-        </h2>
-
-        <div className="space-y-0 divide-y divide-gray-200">
-          <a
-            href="https://medium.com/@jdemaria43/creating-signal-amongst-noise-the-evolution-of-apm-customer-experience-4085d42a658"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group block py-12 first:pt-0"
-          >
-            <p data-build="stamp" className="text-sm text-gray-400 mb-3 w-fit"><CompanyLogo logo={LOGOS.newRelic} />New Relic</p>
-            <h3 data-build="type" className="text-2xl md:text-4xl font-bold mb-3 group-hover:text-gray-500 transition-colors">
-              The Evolution of APM Customer Experience
-            </h3>
-            <p data-build="box" className="text-gray-500 w-fit">
-              Redesigned summary tiles to surface actionable insights, increasing vulnerability management add-on conversion by over 400%.
-            </p>
-          </a>
-
-          <a
-            href="https://medium.com/@jdemaria43/social-media-management-product-design-c71e95f82c84"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group block py-12"
-          >
-            <p data-build="stamp" className="text-sm text-gray-400 mb-3 w-fit"><CompanyLogo logo={LOGOS.socialReport} />Social Report</p>
-            <h3 data-build="type" className="text-2xl md:text-4xl font-bold mb-3 group-hover:text-gray-500 transition-colors">
-              Social Media Management Product Design
-            </h3>
-            <p data-build="box" className="text-gray-500 w-fit">
-              Designing a comprehensive social media management platform.
-            </p>
-          </a>
-        </div>
-      </section>
+      <CaseStudies />
 
       {/* Experience */}
       <section className="px-6 md:px-16 lg:px-24 max-w-6xl mx-auto py-32">
