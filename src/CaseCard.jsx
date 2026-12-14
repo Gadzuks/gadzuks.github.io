@@ -29,19 +29,22 @@ function ArrowIcon({ className = "" }) {
 
 function VideoBadge({ duration, isHovered, size = "default" }) {
   const reducedMotion = useReducedMotion();
-  const isSmall = size === "small";
+  const isTiny = size === "tiny";
+  const isSmall = size === "small" || isTiny;
   
   return (
     <div 
       className={`absolute z-10 flex items-center rounded-full backdrop-blur-md text-white font-medium transition-all duration-200
-        ${isSmall 
-          ? 'bottom-2.5 left-2.5 gap-1 px-2 py-1 text-[11px]' 
-          : 'bottom-3 left-3 gap-1.5 px-2 py-1 text-xs'}
+        ${isTiny 
+          ? 'bottom-1.5 left-1.5 gap-0.5 px-1.5 py-0.5 text-[9px]' 
+          : isSmall 
+            ? 'bottom-2.5 left-2.5 gap-1 px-2 py-1 text-[11px]' 
+            : 'bottom-3 left-3 gap-1.5 px-2 py-1 text-xs'}
         ${isHovered && !reducedMotion ? 'bg-black/60' : 'bg-black/40'}`}
     >
       <PlayIcon 
         className={`transition-transform duration-200 
-          ${isSmall ? 'w-2.5 h-2.5' : 'w-3 h-3'} 
+          ${isTiny ? 'w-2 h-2' : isSmall ? 'w-2.5 h-2.5' : 'w-3 h-3'} 
           ${isHovered && !reducedMotion ? 'scale-110' : ''}`} 
       />
       <span>{formatDuration(duration)}</span>
@@ -49,7 +52,7 @@ function VideoBadge({ duration, isHovered, size = "default" }) {
   );
 }
 
-function VideoThumbnail({ poster, duration, isHovered, badgeSize = "default", className = "" }) {
+function VideoThumbnail({ poster, duration, isHovered, badgeSize = "default", mobileBadgeSize, className = "" }) {
   return (
     <div className={`relative aspect-video overflow-hidden ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.06] ${className}`}>
       <img
@@ -60,7 +63,18 @@ function VideoThumbnail({ poster, duration, isHovered, badgeSize = "default", cl
         draggable={false}
         className="h-full w-full object-cover"
       />
-      <VideoBadge duration={duration} isHovered={isHovered} size={badgeSize} />
+      {mobileBadgeSize ? (
+        <>
+          <div className="sm:hidden">
+            <VideoBadge duration={duration} isHovered={isHovered} size={mobileBadgeSize} />
+          </div>
+          <div className="hidden sm:block">
+            <VideoBadge duration={duration} isHovered={isHovered} size={badgeSize} />
+          </div>
+        </>
+      ) : (
+        <VideoBadge duration={duration} isHovered={isHovered} size={badgeSize} />
+      )}
     </div>
   );
 }
@@ -113,23 +127,23 @@ export function FeaturedCaseCard({ study, index, onOpen }) {
       >
         <DotGrid />
         
-        <div className="relative px-6 pt-6 pb-4">
-          <p className="case-eyebrow text-[13px] text-[#6b6b6b] dark:text-[#8a8a8a] mb-2 flex items-center gap-1.5 font-medium">
+        <div className="relative px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4">
+          <p className="case-eyebrow text-[12px] sm:text-[13px] text-[#6b6b6b] dark:text-[#8a8a8a] mb-1.5 sm:mb-2 flex items-center gap-1.5 font-medium">
             <CompanyLogo logo={study.logo} />
             {study.company}
           </p>
-          <h3 className="case-title flex items-center gap-2 text-[22px] md:text-[24px] lg:text-[26px] leading-[1.2] font-bold text-[#1a1a1a] dark:text-[#f2f2f2] mb-2">
+          <h3 className="case-title flex items-center gap-2 text-[18px] sm:text-[22px] md:text-[24px] lg:text-[26px] leading-[1.2] font-bold text-[#1a1a1a] dark:text-[#f2f2f2] mb-1 sm:mb-2">
             {study.title}
-            <ArrowIcon className={`w-5 h-5 flex-shrink-0 opacity-0 -translate-x-1 transition-all duration-200 ${reducedMotion ? '' : 'group-hover:opacity-100 group-hover:translate-x-0'}`} />
+            <ArrowIcon className={`w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 opacity-0 -translate-x-1 transition-all duration-200 ${reducedMotion ? '' : 'group-hover:opacity-100 group-hover:translate-x-0'}`} />
           </h3>
-          <p className="case-subtitle text-[15px] text-[#555] dark:text-[#a1a1a1] leading-relaxed max-w-2xl">
+          <p className="case-subtitle text-[13px] sm:text-[15px] text-[#555] dark:text-[#a1a1a1] leading-relaxed max-w-2xl">
             {study.subtitle}
           </p>
         </div>
 
         <div className={`relative transition-transform duration-300 ease-out origin-bottom ${reducedMotion ? '' : 'group-hover:scale-[1.015]'}`}>
           {hasMultipleThumbnails ? (
-            <div className="flex flex-col sm:grid sm:grid-cols-2 gap-3 px-6 pb-6">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3 px-4 pb-4 sm:px-6 sm:pb-6">
               {study.thumbnails.map((thumb, i) => {
                 const clip = study.video?.clips?.[i];
                 if (clip) {
@@ -140,25 +154,26 @@ export function FeaturedCaseCard({ study, index, onOpen }) {
                       duration={clip.duration || 15}
                       isHovered={isActive}
                       badgeSize="small"
-                      className="rounded-2xl"
+                      mobileBadgeSize="tiny"
+                      className="rounded-xl sm:rounded-2xl"
                     />
                   );
                 }
-                return <StaticThumbnail key={thumb} src={thumb} className="rounded-2xl" />;
+                return <StaticThumbnail key={thumb} src={thumb} className="rounded-xl sm:rounded-2xl" />;
               })}
             </div>
           ) : study.video?.clips?.[0] ? (
-            <div className="px-6 pb-6">
+            <div className="px-4 pb-4 sm:px-6 sm:pb-6">
               <VideoThumbnail
                 poster={study.thumbnails?.[0]}
                 duration={study.video.clips[0].duration || 15}
                 isHovered={isActive}
-                className="rounded-2xl"
+                className="rounded-xl sm:rounded-2xl"
               />
             </div>
           ) : (
-            <div className="px-6 pb-6">
-              <StaticThumbnail src={study.thumbnails?.[0]} className="rounded-2xl" />
+            <div className="px-4 pb-4 sm:px-6 sm:pb-6">
+              <StaticThumbnail src={study.thumbnails?.[0]} className="rounded-xl sm:rounded-2xl" />
             </div>
           )}
         </div>
