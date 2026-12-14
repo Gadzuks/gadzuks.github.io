@@ -242,6 +242,21 @@ export function StandardCaseCard({ study, index, onOpen }) {
   );
 }
 
+function CompactThumbnail({ src, className = "" }) {
+  return (
+    <div className={`relative aspect-video overflow-hidden ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.06] ${className}`}>
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        className="h-full w-full object-cover"
+      />
+    </div>
+  );
+}
+
 export function CompactCaseCard({ study, index }) {
   const reducedMotion = useReducedMotion();
   const delay = index * staggerDelay;
@@ -266,7 +281,7 @@ export function CompactCaseCard({ study, index }) {
         onMouseLeave={() => setIsHovered(false)}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
-        className={`case-card group relative w-full h-full flex items-center gap-4 text-left rounded-2xl overflow-hidden cursor-pointer
+        className={`case-card group relative w-full h-full flex items-start gap-3 sm:gap-4 text-left rounded-2xl overflow-hidden cursor-pointer
           bg-[#f7f7f6] dark:bg-[#161616]
           ring-1 ring-black/[0.05] dark:ring-white/[0.07]
           p-3 sm:p-4
@@ -277,24 +292,24 @@ export function CompactCaseCard({ study, index }) {
       >
         <DotGrid />
         
-        <div className="relative flex-shrink-0 w-[140px] sm:w-[180px]">
-          <StaticThumbnail 
+        <div className="relative flex-shrink-0 w-[112px] sm:w-[160px]">
+          <CompactThumbnail 
             src={study.thumbnail || study.thumbnails?.[0]} 
-            className="rounded-xl"
+            className="rounded-lg sm:rounded-xl"
           />
         </div>
 
-        <div className="relative flex-1 min-w-0 py-1">
-          <p className="text-[12px] text-[#6b6b6b] dark:text-[#8a8a8a] mb-1 flex items-center gap-1.5 font-medium">
+        <div className="relative flex-1 min-w-0 py-0.5 sm:py-1">
+          <p className="text-[11px] sm:text-[12px] text-[#6b6b6b] dark:text-[#8a8a8a] mb-0.5 sm:mb-1 flex items-center gap-1 sm:gap-1.5 font-medium">
             <CompanyLogo logo={study.logo} />
             {study.company}
           </p>
-          <h3 className="flex items-center gap-2 text-[15px] sm:text-[16px] leading-[1.3] font-semibold text-[#1a1a1a] dark:text-[#f2f2f2] mb-1">
-            <span className="flex-1 line-clamp-2">{study.title}</span>
-            <ArrowIcon className={`w-4 h-4 flex-shrink-0 opacity-0 -translate-x-1 transition-all duration-200 ${reducedMotion ? '' : 'group-hover:opacity-70 group-hover:translate-x-0'}`} />
+          <h3 className="text-[14px] sm:text-[16px] leading-[1.3] font-semibold text-[#1a1a1a] dark:text-[#f2f2f2] mb-0.5 sm:mb-1">
+            {study.title}
+            <ArrowIcon className={`inline-block ml-1.5 w-3.5 h-3.5 sm:w-4 sm:h-4 align-[-0.1em] opacity-0 -translate-x-1 transition-all duration-200 ${reducedMotion ? '' : 'group-hover:opacity-70 group-hover:translate-x-0'}`} />
           </h3>
-          <p className="text-[13px] text-[#555] dark:text-[#a1a1a1] leading-snug line-clamp-1">
-            {study.subtitle}
+          <p className="text-[12px] sm:text-[13px] text-[#555] dark:text-[#a1a1a1] leading-snug">
+            {study.shortSubtitle || study.subtitle}
           </p>
         </div>
       </a>
