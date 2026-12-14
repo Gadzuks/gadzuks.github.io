@@ -27,22 +27,29 @@ function ArrowIcon({ className = "" }) {
   );
 }
 
-function VideoBadge({ duration, isHovered }) {
+function VideoBadge({ duration, isHovered, size = "default" }) {
   const reducedMotion = useReducedMotion();
+  const isSmall = size === "small";
+  
   return (
     <div 
-      className={`absolute bottom-3 left-3 z-10 flex items-center gap-1.5 px-2 py-1 rounded-full backdrop-blur-md text-white text-xs font-medium transition-all duration-200
+      className={`absolute z-10 flex items-center rounded-full backdrop-blur-md text-white font-medium transition-all duration-200
+        ${isSmall 
+          ? 'bottom-2.5 left-2.5 gap-1 px-2 py-1 text-[11px]' 
+          : 'bottom-3 left-3 gap-1.5 px-2 py-1 text-xs'}
         ${isHovered && !reducedMotion ? 'bg-black/60' : 'bg-black/40'}`}
     >
       <PlayIcon 
-        className={`w-3 h-3 transition-transform duration-200 ${isHovered && !reducedMotion ? 'scale-110' : ''}`} 
+        className={`transition-transform duration-200 
+          ${isSmall ? 'w-2.5 h-2.5' : 'w-3 h-3'} 
+          ${isHovered && !reducedMotion ? 'scale-110' : ''}`} 
       />
       <span>{formatDuration(duration)}</span>
     </div>
   );
 }
 
-function VideoThumbnail({ poster, duration, isHovered, className = "" }) {
+function VideoThumbnail({ poster, duration, isHovered, badgeSize = "default", className = "" }) {
   return (
     <div className={`relative aspect-video overflow-hidden ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.06] ${className}`}>
       <img
@@ -53,7 +60,7 @@ function VideoThumbnail({ poster, duration, isHovered, className = "" }) {
         draggable={false}
         className="h-full w-full object-cover"
       />
-      <VideoBadge duration={duration} isHovered={isHovered} />
+      <VideoBadge duration={duration} isHovered={isHovered} size={badgeSize} />
     </div>
   );
 }
@@ -122,7 +129,7 @@ export function FeaturedCaseCard({ study, index, onOpen }) {
 
         <div className={`relative transition-transform duration-300 ease-out origin-bottom ${reducedMotion ? '' : 'group-hover:scale-[1.015]'}`}>
           {hasMultipleThumbnails ? (
-            <div className="grid grid-cols-2 gap-3 px-6 pb-6">
+            <div className="flex flex-col sm:grid sm:grid-cols-2 gap-3 px-6 pb-6">
               {study.thumbnails.map((thumb, i) => {
                 const clip = study.video?.clips?.[i];
                 if (clip) {
@@ -132,6 +139,7 @@ export function FeaturedCaseCard({ study, index, onOpen }) {
                       poster={thumb}
                       duration={clip.duration || 15}
                       isHovered={isActive}
+                      badgeSize="small"
                       className="rounded-2xl"
                     />
                   );
