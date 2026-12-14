@@ -54,7 +54,7 @@ function VideoBadge({ duration, isHovered, size = "default" }) {
 
 function VideoThumbnail({ poster, duration, isHovered, badgeSize = "default", mobileBadgeSize, className = "" }) {
   return (
-    <div className={`relative aspect-video overflow-hidden ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.06] ${className}`}>
+    <div className={`relative aspect-video overflow-hidden ring-1 ring-inset ring-black/[0.08] dark:ring-white/[0.06] shadow-[0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-none ${className}`}>
       <img
         src={poster}
         alt=""
@@ -81,7 +81,7 @@ function VideoThumbnail({ poster, duration, isHovered, badgeSize = "default", mo
 
 function StaticThumbnail({ src, className = "" }) {
   return (
-    <div className={`relative aspect-video overflow-hidden ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.06] ${className}`}>
+    <div className={`relative aspect-video overflow-hidden ring-1 ring-inset ring-black/[0.08] dark:ring-white/[0.06] shadow-[0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-none ${className}`}>
       <img
         src={src}
         alt=""
@@ -259,7 +259,7 @@ export function StandardCaseCard({ study, index, onOpen }) {
 
 function CompactThumbnail({ src, className = "" }) {
   return (
-    <div className={`relative aspect-video overflow-hidden ring-1 ring-inset ring-black/[0.06] dark:ring-white/[0.06] ${className}`}>
+    <div className={`relative aspect-video overflow-hidden ring-1 ring-inset ring-black/[0.08] dark:ring-white/[0.06] shadow-[0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-none ${className}`}>
       <img
         src={src}
         alt=""
