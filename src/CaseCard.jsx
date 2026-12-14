@@ -54,7 +54,7 @@ function VideoBadge({ duration, isHovered, size = "default" }) {
 
 function VideoThumbnail({ poster, duration, isHovered, badgeSize = "default", mobileBadgeSize, className = "" }) {
   return (
-    <div className={`relative aspect-video overflow-hidden ring-1 ring-inset ring-black/[0.08] dark:ring-white/[0.06] shadow-[0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-none ${className}`}>
+    <div className={`relative aspect-video overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-black/10 dark:after:ring-white/[0.07] ${className}`}>
       <img
         src={poster}
         alt=""
@@ -65,15 +65,17 @@ function VideoThumbnail({ poster, duration, isHovered, badgeSize = "default", mo
       />
       {mobileBadgeSize ? (
         <>
-          <div className="sm:hidden">
+          <div className="z-10 sm:hidden">
             <VideoBadge duration={duration} isHovered={isHovered} size={mobileBadgeSize} />
           </div>
-          <div className="hidden sm:block">
+          <div className="z-10 hidden sm:block">
             <VideoBadge duration={duration} isHovered={isHovered} size={badgeSize} />
           </div>
         </>
       ) : (
-        <VideoBadge duration={duration} isHovered={isHovered} size={badgeSize} />
+        <div className="z-10">
+          <VideoBadge duration={duration} isHovered={isHovered} size={badgeSize} />
+        </div>
       )}
     </div>
   );
@@ -81,7 +83,7 @@ function VideoThumbnail({ poster, duration, isHovered, badgeSize = "default", mo
 
 function StaticThumbnail({ src, className = "" }) {
   return (
-    <div className={`relative aspect-video overflow-hidden ring-1 ring-inset ring-black/[0.08] dark:ring-white/[0.06] shadow-[0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-none ${className}`}>
+    <div className={`relative aspect-video overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-black/10 dark:after:ring-white/[0.07] ${className}`}>
       <img
         src={src}
         alt=""
@@ -259,7 +261,7 @@ export function StandardCaseCard({ study, index, onOpen }) {
 
 function CompactThumbnail({ src, className = "" }) {
   return (
-    <div className={`relative aspect-video overflow-hidden ring-1 ring-inset ring-black/[0.08] dark:ring-white/[0.06] shadow-[0_0_0_0.5px_rgba(0,0,0,0.04)] dark:shadow-none ${className}`}>
+    <div className={`relative aspect-video overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-black/10 dark:after:ring-white/[0.07] ${className}`}>
       <img
         src={src}
         alt=""
