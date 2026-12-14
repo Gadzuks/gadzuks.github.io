@@ -20,19 +20,19 @@
    the page and the film frames. */
 .dark {
   color-scheme: dark;
-  --color-white: #111110;
+  --color-white: #0e0e0e;
   --color-black: #fff;
-  --color-gray-50: #191918;
-  --color-gray-100: #222221;
-  --color-gray-200: #3b3a37;
-  --color-gray-300: #494844;
-  --color-gray-400: #8f8d86;
-  --color-gray-500: #a5a39c;
-  --color-gray-600: #b5b3ad;
-  --color-gray-700: #c9c7c1;
-  --color-gray-800: #d7d5cf;
-  --color-gray-900: #e2e0da;
-  --color-gray-950: #eeeeec;
+  --color-gray-50: #161616;
+  --color-gray-100: #1b1b1b;
+  --color-gray-200: #2a2a2a;
+  --color-gray-300: #3a3a3a;
+  --color-gray-400: #8a8a8a;
+  --color-gray-500: #a1a1a1;
+  --color-gray-600: #b5b5b5;
+  --color-gray-700: #c9c9c9;
+  --color-gray-800: #d7d7d7;
+  --color-gray-900: #e5e5e5;
+  --color-gray-950: #f2f2f2;
 }
 
 /* Photos and films: a touch dimmer so bright frames don't glow against the
