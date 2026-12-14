@@ -241,3 +241,63 @@ export function StandardCaseCard({ study, index, onOpen }) {
     </motion.article>
   );
 }
+
+export function CompactCaseCard({ study, index }) {
+  const reducedMotion = useReducedMotion();
+  const delay = index * staggerDelay;
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const isActive = isHovered || isFocused;
+
+  return (
+    <motion.article
+      data-build="box"
+      initial={reducedMotion ? {} : { opacity: 0, y: 16 }}
+      whileInView={reducedMotion ? {} : { opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.4, delay, ease: [0.25, 0.1, 0.25, 1] }}
+      className="h-full"
+    >
+      <a
+        href={study.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        className={`case-card group relative w-full h-full flex items-center gap-4 text-left rounded-2xl overflow-hidden cursor-pointer
+          bg-[#f7f7f6] dark:bg-[#161616]
+          ring-1 ring-black/[0.05] dark:ring-white/[0.07]
+          p-3 sm:p-4
+          transition-all duration-300 ease-out
+          ${reducedMotion ? '' : 'hover:-translate-y-0.5 hover:ring-black/[0.08] dark:hover:bg-[#1b1b1b] dark:hover:ring-white/[0.12] hover:shadow-md hover:shadow-black/[0.03]'}
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0e0e0e]`}
+        aria-label={`${study.title} – ${study.company}. Read case study on Medium`}
+      >
+        <DotGrid />
+        
+        <div className="relative flex-shrink-0 w-[140px] sm:w-[180px]">
+          <StaticThumbnail 
+            src={study.thumbnail || study.thumbnails?.[0]} 
+            className="rounded-xl"
+          />
+        </div>
+
+        <div className="relative flex-1 min-w-0 py-1">
+          <p className="text-[12px] text-[#6b6b6b] dark:text-[#8a8a8a] mb-1 flex items-center gap-1.5 font-medium">
+            <CompanyLogo logo={study.logo} />
+            {study.company}
+          </p>
+          <h3 className="flex items-center gap-2 text-[15px] sm:text-[16px] leading-[1.3] font-semibold text-[#1a1a1a] dark:text-[#f2f2f2] mb-1">
+            <span className="flex-1 line-clamp-2">{study.title}</span>
+            <ArrowIcon className={`w-4 h-4 flex-shrink-0 opacity-0 -translate-x-1 transition-all duration-200 ${reducedMotion ? '' : 'group-hover:opacity-70 group-hover:translate-x-0'}`} />
+          </h3>
+          <p className="text-[13px] text-[#555] dark:text-[#a1a1a1] leading-snug line-clamp-1">
+            {study.subtitle}
+          </p>
+        </div>
+      </a>
+    </motion.article>
+  );
+}
