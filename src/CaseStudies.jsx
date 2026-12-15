@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { CASE_STUDIES } from "./caseStudies";
-import { FeaturedCaseCard, StandardCaseCard } from "./CaseCard";
+import { FeaturedCaseCard, CompactCaseCard } from "./CaseCard";
 import CaseStudyDialog from "./CaseStudyDialog";
 
 export default function CaseStudies() {
@@ -11,8 +11,8 @@ export default function CaseStudies() {
   const heroCard = CASE_STUDIES.find(s => s.id === "hightouch-agent");
   // DataRobot is secondary featured (full-width)
   const secondaryCard = CASE_STUDIES.find(s => s.id === "datarobot-pipeline");
-  // New Relic and Social Report are in a 2-column grid
-  const gridCards = CASE_STUDIES.filter(s => s.type === "standard");
+  // New Relic and Social Report are compact secondary cards
+  const compactCards = CASE_STUDIES.filter(s => s.type === "standard");
 
   const handleOpen = (study, e) => {
     opener.current = e.currentTarget;
@@ -42,11 +42,11 @@ export default function CaseStudies() {
           />
         )}
 
-        {/* Grid: New Relic and Social Report */}
-        {gridCards.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {gridCards.map((study, i) => (
-              <StandardCaseCard
+        {/* Compact secondary cards: New Relic and Social Report */}
+        {compactCards.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            {compactCards.map((study, i) => (
+              <CompactCaseCard
                 key={study.id}
                 study={study}
                 index={2 + i}
