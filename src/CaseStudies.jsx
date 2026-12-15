@@ -44,7 +44,7 @@ export default function CaseStudies() {
 
         {/* Compact secondary cards: New Relic and Social Report */}
         {compactCards.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 -mx-3 sm:-mx-4">
             {compactCards.map((study, i) => (
               <CompactCaseCard
                 key={study.id}
