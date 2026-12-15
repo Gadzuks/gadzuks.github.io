@@ -77,7 +77,7 @@ export default function CaseStudyDialog({ study, opener, onClose }) {
       className="work-dialog m-auto w-[min(72rem,calc(100%-2rem))] max-w-none max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl bg-white p-0 text-gray-900 shadow-2xl ring-1 ring-black/5"
     >
       {open && (
-        <div className="px-6 pb-10 pt-6 md:px-10 md:pb-12 md:pt-8">
+        <div className="px-6 pb-10 pt-6 md:px-10 md:pb-6 md:pt-5">
           <div className="flex items-start justify-between gap-6">
             <div>
               <p className="text-sm text-gray-400 mb-2 w-fit">
@@ -110,7 +110,7 @@ export default function CaseStudyDialog({ study, opener, onClose }) {
           )}
 
           {isSingleVideo ? (
-            <div className="mt-8 md:mt-10 max-w-4xl">
+            <div className="mt-8 md:mt-[18px]">
               <article className="min-w-0">
                 <Film 
                   sources={clips[0].sources} 
@@ -118,7 +118,7 @@ export default function CaseStudyDialog({ study, opener, onClose }) {
                   title={clips[0].title ?? dialogTitle} 
                   label={clips[0].label} 
                 />
-                <div className="mt-5 space-y-4 text-gray-500 leading-relaxed text-pretty max-w-prose text-sm xl:text-base">
+                <div className="mt-5 md:mt-3 space-y-4 text-gray-500 leading-relaxed text-pretty max-w-prose md:max-w-none text-sm xl:text-base">
                   {[clips[0].caption].flat().map((paragraph) => (
                     <p key={paragraph} className="whitespace-pre-wrap">{paragraph}</p>
                   ))}

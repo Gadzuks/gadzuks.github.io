@@ -99,3 +99,14 @@ html {
   from { translate: 300% 0; }
   to { translate: -300% 0; }
 }
+
+/* Single-video modal: shrink video proportionally on shorter desktop viewports
+   so the caption stays visible. The 295px accounts for dialog padding, title,
+   intro text, caption, and spacing. Only affects the single-video case (the
+   container with md:mt-[18px]), not the Hightouch two-column layout. */
+@media (min-width: 768px) {
+  dialog .md\:mt-\[18px\] figure > div {
+    width: min(100%, calc((100dvh - 295px) * 16 / 9));
+    margin-inline: auto;
+  }
+}
