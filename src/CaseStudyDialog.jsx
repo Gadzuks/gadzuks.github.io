@@ -110,7 +110,7 @@ export default function CaseStudyDialog({ study, opener, onClose }) {
           )}
 
           {isSingleVideo ? (
-            <div className="mt-8 md:mt-10 max-w-4xl">
+            <div className="mt-8 md:mt-10">
               <article className="min-w-0">
                 <Film 
                   sources={clips[0].sources} 
