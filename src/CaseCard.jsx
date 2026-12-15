@@ -5,6 +5,23 @@ import DotGrid from "./DotGrid";
 
 const staggerDelay = 0.06;
 
+// No fill or border at rest: the tint (and dot grid) only appears inside the
+// hit area on hover, keyboard focus, or a tap. Tailwind's hover: is already
+// limited to devices that can hover, so it never sticks on touch.
+const cardSurface = `case-card group relative text-left overflow-hidden cursor-pointer
+  bg-transparent transition-colors duration-200 ease-out motion-reduce:transition-none
+  hover:bg-[#f7f7f6] dark:hover:bg-[#161616]
+  focus-visible:bg-[#f7f7f6] dark:focus-visible:bg-[#161616]
+  active:bg-[#f7f7f6] dark:active:bg-[#161616]
+  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
+  [-webkit-tap-highlight-color:transparent]`;
+
+const hoverDots = "opacity-0 transition-opacity duration-300 motion-reduce:transition-none group-hover:opacity-100 group-focus-visible:opacity-100";
+
+// Hidden until hover or focus where hovering is possible; always shown on
+// touch screens so the card still reads as tappable.
+const arrowReveal = "opacity-0 [@media(hover:none)]:opacity-100 group-hover:opacity-100 group-focus-visible:opacity-100 motion-safe:-translate-x-1 motion-safe:[@media(hover:none)]:translate-x-0 motion-safe:group-hover:translate-x-0 motion-safe:group-focus-visible:translate-x-0 transition-[opacity,translate] duration-200 motion-reduce:transition-none";
+
 function formatDuration(seconds) {
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
@@ -24,6 +41,20 @@ function ArrowIcon({ className = "" }) {
     <svg className={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <path d="M6 12l4-4-4-4" />
     </svg>
+  );
+}
+
+// Keeps the arrow on the same line as the title's last word.
+function TitleWithArrow({ title, arrowClassName }) {
+  const split = title.lastIndexOf(" ") + 1;
+  return (
+    <>
+      {title.slice(0, split)}
+      <span className="whitespace-nowrap">
+        {title.slice(split)}
+        <ArrowIcon className={arrowClassName} />
+      </span>
+    </>
   );
 }
 
@@ -111,6 +142,7 @@ export function FeaturedCaseCard({ study, index, onOpen }) {
       whileInView={reducedMotion ? {} : { opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.5, delay, ease: [0.25, 0.1, 0.25, 1] }}
+      className="-mx-4 sm:-mx-6"
     >
       <button
         type="button"
@@ -119,31 +151,25 @@ export function FeaturedCaseCard({ study, index, onOpen }) {
         onMouseLeave={() => setIsHovered(false)}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
-        className={`case-card group relative w-full text-left rounded-3xl overflow-hidden cursor-pointer
-          bg-[#f7f7f6] dark:bg-[#161616]
-          ring-1 ring-black/[0.05] dark:ring-white/[0.07]
-          transition-all duration-300 ease-out
-          ${reducedMotion ? '' : 'hover:-translate-y-0.5 hover:ring-black/[0.08] dark:hover:bg-[#1b1b1b] dark:hover:ring-white/[0.12] hover:shadow-lg hover:shadow-black/[0.04]'}
-          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0e0e0e]`}
+        className={`${cardSurface} w-full rounded-lg sm:rounded-xl`}
         aria-label={`${study.title} – ${study.company}. View case study`}
       >
-        <DotGrid />
+        <DotGrid className={hoverDots} />
         
         <div className="relative px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4">
           <p className="case-eyebrow text-[12px] sm:text-[13px] text-[#6b6b6b] dark:text-[#8a8a8a] mb-1.5 sm:mb-2 flex items-center gap-1.5 font-medium">
             <CompanyLogo logo={study.logo} />
             {study.company}
           </p>
-          <h3 className="case-title flex items-center gap-2 text-[18px] sm:text-[22px] md:text-[24px] lg:text-[26px] leading-[1.2] font-bold text-[#1a1a1a] dark:text-[#f2f2f2] mb-1 sm:mb-2">
-            {study.title}
-            <ArrowIcon className={`w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 opacity-0 -translate-x-1 transition-all duration-200 ${reducedMotion ? '' : 'group-hover:opacity-100 group-hover:translate-x-0'}`} />
+          <h3 className="case-title text-[18px] sm:text-[22px] md:text-[24px] lg:text-[26px] leading-[1.2] font-bold text-[#1a1a1a] dark:text-[#f2f2f2] mb-1 sm:mb-2">
+            <TitleWithArrow title={study.title} arrowClassName={`inline-block ml-2 w-4 h-4 sm:w-5 sm:h-5 align-[-0.1em] ${arrowReveal}`} />
           </h3>
           <p className="case-subtitle text-[13px] sm:text-[15px] text-[#555] dark:text-[#a1a1a1] leading-relaxed max-w-2xl">
             {study.subtitle}
           </p>
         </div>
 
-        <div className={`relative transition-transform duration-300 ease-out origin-bottom ${reducedMotion ? '' : 'group-hover:scale-[1.015]'}`}>
+        <div className="relative">
           {hasMultipleThumbnails ? (
             <div className="grid grid-cols-2 gap-2 sm:gap-3 px-4 pb-4 sm:px-6 sm:pb-6">
               {study.thumbnails.map((thumb, i) => {
@@ -157,11 +183,11 @@ export function FeaturedCaseCard({ study, index, onOpen }) {
                       isHovered={isActive}
                       badgeSize="small"
                       mobileBadgeSize="tiny"
-                      className="rounded-xl sm:rounded-2xl"
+                      className="rounded-md sm:rounded-lg"
                     />
                   );
                 }
-                return <StaticThumbnail key={thumb} src={thumb} className="rounded-xl sm:rounded-2xl" />;
+                return <StaticThumbnail key={thumb} src={thumb} className="rounded-md sm:rounded-lg" />;
               })}
             </div>
           ) : study.video?.clips?.[0] ? (
@@ -170,12 +196,12 @@ export function FeaturedCaseCard({ study, index, onOpen }) {
                 poster={study.thumbnails?.[0]}
                 duration={study.video.clips[0].duration || 15}
                 isHovered={isActive}
-                className="rounded-xl sm:rounded-2xl"
+                className="rounded-md sm:rounded-lg"
               />
             </div>
           ) : (
             <div className="px-4 pb-4 sm:px-6 sm:pb-6">
-              <StaticThumbnail src={study.thumbnails?.[0]} className="rounded-xl sm:rounded-2xl" />
+              <StaticThumbnail src={study.thumbnails?.[0]} className="rounded-md sm:rounded-lg" />
             </div>
           )}
         </div>
@@ -206,7 +232,7 @@ export function StandardCaseCard({ study, index, onOpen }) {
       whileInView={reducedMotion ? {} : { opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.5, delay, ease: [0.25, 0.1, 0.25, 1] }}
-      className="h-full"
+      className="h-full -mx-5"
     >
       <CardWrapper
         {...cardProps}
@@ -214,15 +240,10 @@ export function StandardCaseCard({ study, index, onOpen }) {
         onMouseLeave={() => setIsHovered(false)}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
-        className={`case-card group relative w-full h-full flex flex-col text-left rounded-3xl overflow-hidden cursor-pointer block
-          bg-[#f7f7f6] dark:bg-[#161616]
-          ring-1 ring-black/[0.05] dark:ring-white/[0.07]
-          transition-all duration-300 ease-out
-          ${reducedMotion ? '' : 'hover:-translate-y-0.5 hover:ring-black/[0.08] dark:hover:bg-[#1b1b1b] dark:hover:ring-white/[0.12] hover:shadow-lg hover:shadow-black/[0.04]'}
-          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0e0e0e]`}
+        className={`${cardSurface} w-full h-full flex flex-col rounded-xl`}
         aria-label={`${study.title} – ${study.company}. ${study.href ? 'Read case study on Medium' : 'View case study'}`}
       >
-        <DotGrid />
+        <DotGrid className={hoverDots} />
         
         <div className="relative px-5 pt-5 pb-3 flex-1">
           <p className="case-eyebrow text-[13px] text-[#6b6b6b] dark:text-[#8a8a8a] mb-1.5 flex items-center gap-1.5 font-medium">
@@ -231,26 +252,26 @@ export function StandardCaseCard({ study, index, onOpen }) {
           </p>
           <h3 className="case-title flex items-center gap-2 text-[18px] md:text-[20px] leading-[1.25] font-bold text-[#1a1a1a] dark:text-[#f2f2f2] mb-1.5">
             <span className="flex-1">{study.title}</span>
-            <ArrowIcon className={`w-4 h-4 flex-shrink-0 opacity-0 -translate-x-1 transition-all duration-200 ${reducedMotion ? '' : 'group-hover:opacity-100 group-hover:translate-x-0'}`} />
+            <ArrowIcon className={`w-4 h-4 flex-shrink-0 ${arrowReveal}`} />
           </h3>
           <p className="case-subtitle text-[14px] text-[#555] dark:text-[#a1a1a1] leading-relaxed">
             {study.subtitle}
           </p>
         </div>
 
-        <div className={`relative transition-transform duration-300 ease-out origin-bottom ${reducedMotion ? '' : 'group-hover:scale-[1.015]'}`}>
+        <div className="relative">
           {hasVideo ? (
             <div className="px-5 pb-5">
               <VideoThumbnail
                 poster={study.thumbnails?.[0] || videoData.poster}
                 duration={videoData.duration || 15}
                 isHovered={isActive}
-                className="rounded-2xl"
+                className="rounded-lg"
               />
             </div>
           ) : (
             <div className="px-5 pb-5">
-              <StaticThumbnail src={study.thumbnail || study.thumbnails?.[0]} className="rounded-2xl" />
+              <StaticThumbnail src={study.thumbnail || study.thumbnails?.[0]} className="rounded-lg" />
             </div>
           )}
         </div>
@@ -298,21 +319,15 @@ export function CompactCaseCard({ study, index }) {
         onMouseLeave={() => setIsHovered(false)}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
-        className={`case-card group relative w-full h-full flex items-start gap-3 sm:gap-4 text-left rounded-2xl overflow-hidden cursor-pointer
-          bg-[#f7f7f6] dark:bg-[#161616]
-          ring-1 ring-black/[0.05] dark:ring-white/[0.07]
-          p-3 sm:p-4
-          transition-all duration-300 ease-out
-          ${reducedMotion ? '' : 'hover:-translate-y-0.5 hover:ring-black/[0.08] dark:hover:bg-[#1b1b1b] dark:hover:ring-white/[0.12] hover:shadow-md hover:shadow-black/[0.03]'}
-          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0e0e0e]`}
+        className={`${cardSurface} w-full h-full flex items-start gap-3 sm:gap-4 rounded-lg p-3 sm:p-4`}
         aria-label={`${study.title} – ${study.company}. Read case study on Medium`}
       >
-        <DotGrid />
+        <DotGrid className={hoverDots} />
         
         <div className="relative flex-shrink-0 w-[112px] sm:w-[160px]">
           <CompactThumbnail 
             src={study.thumbnail || study.thumbnails?.[0]} 
-            className="rounded-lg sm:rounded-xl"
+            className="rounded-md"
           />
         </div>
 
@@ -322,8 +337,7 @@ export function CompactCaseCard({ study, index }) {
             {study.company}
           </p>
           <h3 className="text-[14px] sm:text-[16px] leading-[1.3] font-semibold text-[#1a1a1a] dark:text-[#f2f2f2] mb-0.5 sm:mb-1">
-            {study.title}
-            <ArrowIcon className={`inline-block ml-1.5 w-3.5 h-3.5 sm:w-4 sm:h-4 align-[-0.1em] opacity-0 -translate-x-1 transition-all duration-200 ${reducedMotion ? '' : 'group-hover:opacity-70 group-hover:translate-x-0'}`} />
+            <TitleWithArrow title={study.title} arrowClassName={`inline-block ml-1.5 w-3.5 h-3.5 sm:w-4 sm:h-4 align-[-0.1em] [&>path]:opacity-70 ${arrowReveal}`} />
           </h3>
           <p className="text-[12px] sm:text-[13px] text-[#555] dark:text-[#a1a1a1] leading-snug">
             {study.shortSubtitle || study.subtitle}
